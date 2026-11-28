@@ -31,31 +31,16 @@
         }
       },
       "mm:world_meteor": {
-        "minecraft:timer": {
-          "looping": true,
-          "time": 0.05,
-          "time_down_event": {
-            "event": "mm:create_light",
-            "target": "self"
-          }
-        },
-        "minecraft:break_blocks": {
-          "breakable_blocks": [
-            "oak_leaves",
-            "birch_leaves",
-            "spruce_leaves",
-            "jungle_leaves",
-            "dark_oak_leaves",
-            "acacia_leaves",
-            "mangrove_leaves",
-            "cherry_leaves",
-            "pale_oak_leaves",
-            "snow_layer",
-            "azalea_leaves",
-            "azalea_leaves_flowered",
-            "mm:healthy_twisted_leaves",
-            "mm:twisted_leaves"
-          ]
+        "minecraft:projectile": {
+          "power": 0.2,
+          "gravity": 0.005,
+          "inertia": 1,
+          "liquid_inertia": 1,
+          "anchor": 2,
+          "offset": [0, 0.5, 0],
+          "semi_random_diff_damage": true,
+          "uncertainty_base": 0,
+          "reflect_on_hurt": false
         },
         "minecraft:tick_world": {
           "never_despawn": true,
@@ -102,7 +87,6 @@
       }
     },
     "events": {
-      "mm:create_light": {},
       "minecraft:entity_spawned": {
         "add": {
           "component_groups": ["mm:regular_meteor"]

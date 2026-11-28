@@ -167,7 +167,6 @@ system.runInterval(() => {
                         x: 0.3 + (Math.random() * 0.1), y: -0.4 - (Math.random() * 0.1), z: Math.random() * 0.1 - 0.05
                     })
                     system.runTimeout(() => {
-                        //dim.getBlock(spawnLoc).setType("mm:sparkling_crystal_block")
                         tickingAreaManager.removeTickingArea(tickId)
                     }, 1)
                 }, 1)
@@ -198,18 +197,7 @@ system.runInterval(() => {
 
 //meteor behaviour
 
-const passables = [
-    "mm:flickerwick_light",
-    "mm:soul_flickerwick_light",
-    "mm:sparkling_flickerwick_light",
-    "mm:copper_flickerwick_light",
-    "mm:revoid_light",
-    "minecraft:air",
-    "minecraft:snow_layer",
-    "minecraft:water"
-]
-
-function meteorExplosion(dim, loc, meteorProjectile) {
+function meteorImpact(dim, loc, meteorProjectile) {
     dim.playSound("weather.meteor.explode", loc, { pitch: 1, volume: 1 })
     dim.playSound("spell.terraform.platform_rise", loc, { pitch: 1 })
     dim.spawnParticle("mm:meteor_groundhit", loc)
@@ -217,40 +205,9 @@ function meteorExplosion(dim, loc, meteorProjectile) {
     dim.spawnParticle("mm:meteor_explosion", loc)
     dim.spawnParticle("mm:meteor_explosion", loc)
     dim.spawnParticle("mm:meteor_hit_0", loc)
-    const damage = 45
-    const bonusTargets = dim.getEntities({ location: loc, maxDistance: 8 })
-    for (const target of bonusTargets) {
-        if ((target.matches({ families: ["monster"] }) || target.matches({ families: ["mob"] }) || target.matches({ families: ["animal"] }) || target.matches({ families: ["player"] }))) {
-            var effDamage = damage * clampValue(((6 - getDistanceBetween(target, meteorProjectile)) / 6), 0.1, 1)
-            effDamage = Math.round(effDamage * 10) / 10
-            var dmgDone = false
-            const difficulty = world.getDifficulty()
-            if (difficulty !== "Peaceful") dmgDone = target.applyDamage(effDamage, { cause: "entityExplosion", damagingEntity: meteorProjectile })
-            if (difficulty == "Peaceful") dmgDone = target.applyDamage(effDamage, { cause: "entityExplosion" })
-            if (dmgDone) {
-                target.setOnFire(1)
-                const direction = getDirection(loc, target.location);
-                target.applyKnockback(makeVector(direction, 1), 0.45);
-            }
-        }
-    }
     if (Math.random() > 0.75) {
-        var placeSpot = dim.getTopmostBlock({ x: loc.x, z: loc.z }, loc.y + 2)
-        if (placeSpot) {
-            placeSpot = placeSpot.below()
-            if (!passables.includes(placeSpot.typeId)) placeSpot = placeSpot.above()
-            if (passables.includes(placeSpot.below().typeId)) placeSpot = placeSpot.below()
-            if (passables.includes(placeSpot.typeId) && !passables.includes(placeSpot.below().typeId)) {
-                if (!cannotPlaceOn.includes(placeSpot.below().typeId)) {
-                    placeSpot.setType("mm:fallen_meteor")
-                    dim.spawnParticle("mm:meteor_distance_beam", {
-                        x: loc.x,
-                        y: placeSpot.y + 2,
-                        z: loc.z
-                    })
-                }
-            }
-        }
+        dim.runCommand(`loot spawn ${loc.x} ${loc.y} ${loc.z} loot "blocks/fallen_meteor"`)
+        dim.spawnParticle("mm:meteor_distance_beam", { x: loc.x, y: loc.y + 2, z: loc.z })
     }
     const tickingAreaManager = world.tickingAreaManager;
     const tickId = `mm:anchor_${meteorProjectile.id}`
@@ -274,238 +231,17 @@ world.afterEvents.projectileHitBlock.subscribe((e) => {
     if (entity.typeId == "mm:meteorite") {
         const world = entity.getProperty("mm:world_meteor")
         if (!world) return;
-        meteorExplosion(dim, loc, entity)
+        meteorImpact(dim, loc, entity)
     }
 })
 world.afterEvents.projectileHitEntity.subscribe((e) => {
     const entity = e.projectile;
-    const hit = e.getEntityHit().entity
-    const dim = hit.dimension
+    const dim = e.dimension
     const loc = e.location;
     if (!entity || !entity.isValid) return;
     if (entity.typeId == "mm:meteorite") {
         const world = entity.getProperty("mm:world_meteor")
         if (!world) return;
-        meteorExplosion(dim, loc, entity)
+        meteorImpact(dim, loc, entity)
     }
 })
-
-world.afterEvents.dataDrivenEntityTrigger.subscribe((event) => {
-    if (event.eventId !== "mm:create_light") return;
-    const entity = event.entity;
-    if (entity.typeId !== "mm:meteorite") return;
-    const dim = entity.dimension;
-    const blockSpace = dim.getBlock(entity.location).above()
-    if (!blockSpace) return;
-    if (blockSpace.isAir || blockSpace.getComponent("mm:flickerwick_light")) {
-        blockSpace.setType("mm:soul_flickerwick_light")
-    }
-    entity.runCommand("fill ~1 ~ ~0 ~-1 ~-3 ~0 air replace snow_layer")
-    entity.runCommand("fill ~0 ~ ~1 ~ ~-3 ~-1 air replace snow_layer")
-})
-
-
-
-const cannotPlaceOn = [
-    "minecraft:snow_layer",
-    "minecraft:copper_grate",
-    "minecraft:exposed_copper_grate",
-    "minecraft:weathered_copper_grate",
-    "minecraft:oxidized_copper_grate",
-    "minecraft:waxed_copper_grate",
-    "minecraft:waxed_weathered_copper_grate",
-    "minecraft:waxed_exposed_copper_grate",
-    "minecraft:waxed_oxidized_copper_grate",
-    "minecraft:iron_bars",
-    "minecraft:copper_bars",
-    "minecraft:exposed_copper_bars",
-    "minecraft:weathered_copper_bars",
-    "minecraft:oxidized_copper_bars",
-    "minecraft:waxed_copper_bars",
-    "minecraft:waxed_exposed_copper_bars",
-    "minecraft:waxed_weathered_copper_bars",
-    "minecraft:waxed_oxidized_copper_bars",
-    "minecraft:ice",
-    "minecraft:frosted_ice",
-
-    //no collision blocks
-    "minecraft:activator_rail",
-    "minecraft:allium",
-    "minecraft:azure_bluet",
-    "minecraft:bamboo",
-    "minecraft:banner",
-    "minecraft:beetroot_seeds",
-    "minecraft:blue_orchid",
-    "minecraft:brown_mushroom",
-    "minecraft:bubble_collumn",
-    "minecraft:bush",
-    "minecraft:cactus_flower",
-    "minecraft:carrot",
-    "minecraft:web",
-    "minecraft:cornflower",
-    "minecraft:crimson_fungus",
-    "minecraft:crimson_roots",
-    "minecraft:dandelion",
-    "minecraft:dead_bush",
-    "minecraft:detector_rail",
-    "minecraft:open_eyeblossom",
-    "minecraft:closed_eyeblossom",
-    "minecraft:fern",
-    "minecraft:firefly_bush",
-    "minecraft:red_flower",
-    "minecraft:yellow_flower",
-    "minecraft:flower",
-    "minecraft:frogspawn",
-    "minecraft:glow_berries",
-    "minecraft:cave_vines",
-    "minecraft:glow_lichen",
-    "minecraft:hanging_roots",
-    "minecraft:kelp",
-    "minecraft:leaf_litter",
-    "minecraft:lilac",
-    "minecraft:lily_of_the_valley",
-    "minecraft:mangrove_propagule",
-    "minecraft:melon_seeds",
-    "minecraft:mushroom",
-    "minecraft:warped_fungus",
-    "minecraft:portal",
-    "minecraft:nether_sprouts",
-    "minecraft:nether_wart",
-    "minecraft:oxeye_daisy",
-    "minecraft:paeonia",
-    "minecraft:pale_hanging_moss",
-    "minecraft:peony",
-    "minecraft:pink_petals",
-    "minecraft:pitcher_plant",
-    "minecraft:poppy",
-    "minecraft:potato",
-    "minecraft:powder_snow",
-    "minecraft:powered_rail",
-    "minecraft:pumpkin_seeds",
-    "minecraft:rail",
-    "minecraft:red_mushroom",
-    "minecraft:redstone_dust",
-    "minecraft:redstone_torch",
-    "minecraft:redstone_repeater",
-    "minecraft:redstone_comparator",
-    "minecraft:rose_bush",
-    "minecraft:sapling",
-    "minecraft:sculk_vein",
-    "minecraft:seagrass",
-    "minecraft:short_dry_grass",
-    "minecraft:short_grass",
-    "minecraft:shrub",
-    "minecraft:sign",
-    "minecraft:small_dripleaf",
-    "minecraft:soul_torch",
-    "minecraft:spore_blossom",
-    "minecraft:trip_wire",
-    "minecraft:sugar_cane",
-    "minecraft:reeds",
-    "minecraft:sunflower",
-    "minecraft:sweet_berry_bush",
-    "minecraft:sweet_berries",
-    "minecraft:tall_grass",
-    "minecraft:tall_dry_grass",
-    "minecraft:torch",
-    "minecraft:torchflower",
-    "minecraft:torchflower_seeds",
-    "minecraft:tripwire_hook",
-    "minecraft:tulip",
-    "minecraft:twisting_vines",
-    "minecraft:vine",
-    "minecraft:warped_fungus",
-    "minecraft:warped_roots",
-    "minecraft:water",
-    "minecraft:flowing_water",
-    "minecraft:weeping_vines",
-    "minecraft:wheat_seeds",
-    "minecraft:seeds",
-    "minecraft:wildflowers",
-    "minecraft:wither_rose",
-    "minecraft:frame",
-    "minecraft:glow_item_frame",
-    'minecraft:cave_vines',
-    'minecraft:cave_vines_body_with_berries',
-    'minecraft:cave_vines_head_with_berries',
-    'minecraft:tube_coral',
-    'minecraft:tube_coral_fan',
-    'minecraft:brain_coral',
-    'minecraft:brain_coral_fan',
-    'minecraft:bubble_coral',
-    'minecraft:bubble_coral_fan',
-    'minecraft:fire_coral',
-    'minecraft:fire_coral_fan',
-    'minecraft:horn_coral',
-    'minecraft:horn_coral_fan',
-    'minecraft:dead_tube_coral',
-    'minecraft:dead_tube_coral_fan',
-    'minecraft:dead_brain_coral',
-    'minecraft:dead_brain_coral_fan',
-    'minecraft:dead_bubble_coral',
-    'minecraft:dead_bubble_coral_fan',
-    'minecraft:dead_fire_coral',
-    'minecraft:dead_fire_coral_fan',
-    'minecraft:dead_horn_coral',
-    'minecraft:dead_horn_coral_fan',
-    'minecraft:wheat',
-    'minecraft:carrots',
-    'minecraft:potatoes',
-    'minecraft:melon_stem',
-    'minecraft:pumpkin_stem',
-    'minecraft:torchflower_crop',
-    'minecraft:pitcher_crop',
-    'minecraft:bamboo',
-    'minecraft:bamboo_sapling',
-    'minecraft:cocoa',
-    'minecraft:reeds',
-    'minecraft:sweet_berry_bush',
-    'minecraft:kelp',
-    'minecraft:nether_wart',
-    'minecraft:light_block_0',
-    'minecraft:light_block_1',
-    'minecraft:light_block_2',
-    'minecraft:light_block_3',
-    'minecraft:light_block_4',
-    'minecraft:light_block_5',
-    'minecraft:light_block_6',
-    'minecraft:light_block_7',
-    'minecraft:light_block_8',
-    'minecraft:light_block_9',
-    'minecraft:light_block_10',
-    'minecraft:light_block_11',
-    'minecraft:light_block_12',
-    'minecraft:light_block_13',
-    'minecraft:light_block_14',
-    'minecraft:light_block_15',
-    'minecraft:pink_petals',
-    'minecraft:pitcher_plant',
-    'minecraft:torchflower',
-    'minecraft:powder_snow',
-    'minecraft:redstone_torch',
-    'minecraft:torch',
-    'minecraft:soul_torch',
-    'minecraft:snow_layer',
-    'minecraft:vines',
-    'minecraft:twisting_vines',
-    'minecraft:creeping_vines',
-    'minecraft:short_grass',
-    'minecraft:tall_grass',
-    'minecraft:red_flower',
-    'minecraft:yellow_flower',
-    'minecraft:open_eyeblossom',
-    'minecraft:closed_eyeblossom',
-    'minecraft:fern',
-    'minecraft:double_plant',
-    "minecraft:redstone_wire",
-
-    'mm:altermoss_growth',
-    'mm:shockweed',
-    'mm:occculeye',
-    'mm:permafrost_icicle',
-    "mm:flickerwick_light",
-    "mm:soul_flickerwick_light",
-    "mm:sparkling_flickerwick_light",
-    "mm:copper_flickerwick_light",
-    "mm:revoid_light"
-]
