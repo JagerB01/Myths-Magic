@@ -1,0 +1,41 @@
+name: Publish Bedrock add-on
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package the behavior and resource packs
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          version=$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          versions = [
+              json.loads(Path(pack, "manifest.json").read_text(encoding="utf-8"))["header"]["version"]
+              for pack in ("BP", "RP")
+          ]
+          if versions[0] != versions[1]:
+              raise SystemExit("Behavior and resource pack versions differ")
+          print(".".join(map(str, versions[0])))
+          PY
+          )
+          test "$RELEASE_TAG" = "v$version"
+          git archive --format=zip -o "MythsAndMagic$version.mcaddon" HEAD BP RP
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$RELEASE_TAG" "MythsAndMagic${RELEASE_TAG#v}.mcaddon" \
+            --verify-tag --title "Myths and Magic ${RELEASE_TAG#v}" --generate-notes
