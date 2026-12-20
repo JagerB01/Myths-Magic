@@ -42,8 +42,9 @@
           "minecraft:trimmable_armors"
         ]
       },
+      "minecraft:rarity": "common",
       "minecraft:wearable": {
-        "protection": 9,
+        "protection": 8,
         "slot": "slot.armor.chest"
       }
     }

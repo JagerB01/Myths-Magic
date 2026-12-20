@@ -2127,31 +2127,21 @@
       ],
       "max_distance": 64
     },
-    "item.meteor_armour.fall": {
-      "__use_legacy_max_distance": "true",
+    "item.astralith.resonance": {
       "category": "player",
-      "max_distance": 16.0,
-      "min_distance": null,
+      "max_distance": 24,
       "sounds": [
-        "sounds/environment/meteor_woosh_0",
-        "sounds/environment/meteor_woosh_1",
-        "sounds/environment/meteor_woosh_2"
+        "sounds/items/astralith/resonance"
       ],
-      "subtitle": "Player Falls with Meteor Armour"
+      "subtitle": "Gravity Well hums"
     },
-    "item.meteor_armour.explode": {
-      "__use_legacy_max_distance": "true",
+    "item.astralith.collapse": {
       "category": "player",
-      "max_distance": 16,
-      "min_distance": null,
+      "max_distance": 24,
       "sounds": [
-        {
-          "load_on_low_memory": true,
-          "name": "sounds/environment/meteor_impact_0"
-        },
-        "sounds/environment/meteor_impact_1"
+        "sounds/items/astralith/collapse"
       ],
-      "subtitle": "Player Lands with Meteor Armour"
+      "subtitle": "Gravity Well collapses"
     },
     "spell.cloudsurf.cast": {
       "category": "player",

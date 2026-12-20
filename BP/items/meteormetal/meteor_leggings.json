@@ -42,8 +42,9 @@
           "minecraft:trimmable_armors"
         ]
       },
+      "minecraft:rarity": "common",
       "minecraft:wearable": {
-        "protection": 7,
+        "protection": 6,
         "slot": "slot.armor.legs"
       }
     }
