@@ -5,14 +5,14 @@ import {
 } from "@minecraft/server";
 
 system.runInterval(() => {
-    for (const player of world.getPlayers()) {
+    for (const player of world.getPlayers({tags:["mm:exp_member"]})) {
         if (player.getDynamicProperty("mm:altered")) {
             const equippable = player.getComponent("minecraft:equippable")
             const main = equippable.getEquipment("Mainhand")
             const off = equippable.getEquipment("Offhand")
             if ((main && main.hasTag("mm:alterrealm_clock")) || (off && off.hasTag("mm:alterrealm_clock"))) {
 
-                var display = "boobs"
+                var display
                 const alteredTime = world.scoreboard.getObjective("mm:altered_time")
                 if (!alteredTime) return;
                 const time = alteredTime.getScore(player)

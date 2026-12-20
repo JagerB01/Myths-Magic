@@ -9,37 +9,23 @@ const allScores = [
     "mm:stun_time"
 ];
 
-function spawnLoader(dim, loc, i) {
-    try {
-
-        dim.spawnEntity("mm:loader", loc)
-    } catch {
-        system.runTimeout(() => {
-
-            spawnLoader(dim, loc, i + 1)
-        }, 20)
-    }
-}
-
 world.afterEvents.worldLoad.subscribe(e => {
     if (world.getDynamicProperty("mm:disablealterrealm") !== true && world.getDynamicProperty("mm:disablealterrealm") !== false) {
         world.setDynamicProperty("mm:disablealterrealm", false)
     }
-    if (world.getDynamicProperty("mm:disablealterrealm") == false) {
-        const theEnd = world.getDimension("mm:alterrealm")
-        theEnd.runCommand("tickingarea remove mm:alterrealm_1")
-        theEnd.runCommand("tickingarea remove mm:alterrealm_2")
-        theEnd.runCommand("tickingarea remove mm:alterrealm_3")
-        theEnd.runCommand("tickingarea remove mm:alterrealm_4")
-        theEnd.runCommand("tickingarea remove mm:alterrealm_5")
-
-        system.runTimeout(() => {
-            theEnd.runCommand(`tickingarea add circle 166666 65 166666 4 mm:alterrealm_5 true`)
-        }, 100)
-        system.runTimeout(() => {
-            const loader = theEnd.getEntities({ type: "mm:loader" })
-            if (loader.length == 0) spawnLoader(theEnd, { x: 166666, y: 128, z: 166666 }, 0)
-        }, 150)
+    // Retire legacy ticking areas once. The expedition owns only its named leases.
+    if (!world.getDynamicProperty("mm:exp_area_migrated")) {
+        const dim = world.getDimension("mm:alterrealm");
+        for (let i=1;i<=5;i++) {
+            try { dim.runCommand("tickingarea remove mm:alterrealm_"+i); }
+            catch { /* No legacy area in new worlds. */ }
+        }
+        for (const loader of dim.getEntities({type:"mm:loader"})) {
+            const {x,z} = loader.location;
+            if ((Math.abs(x-166666)<2 && Math.abs(z-166666)<2) ||
+                (Math.abs(x-155)<2 && Math.abs(z-155)<2)) loader.remove();
+        }
+        world.setDynamicProperty("mm:exp_area_migrated",true);
     }
     world.gameRules.showTags = false
     for (const score of allScores) {
@@ -54,7 +40,7 @@ world.afterEvents.playerSpawn.subscribe(e => {
     if (e.initialSpawn === false) return;
     if (player.getDynamicProperty("mm:altered") == undefined) player.setDynamicProperty("mm:altered", false)
     system.runTimeout(() => {
-        if (player.getDynamicProperty("mm:altered") == true) {
+        if (player.isValid && !player.hasTag("mm:exp_member") && player.getDynamicProperty("mm:altered") == true) {
             const dimToTp = player.getDynamicProperty("mm:alter_dim").toString().replace("minecraft:", "")
             const loc = player.getDynamicProperty("mm:alter_loc")
             player.runCommand("execute in " + dimToTp + " as @s run tp " + `${loc.x} ${loc.y} ${loc.z}`)

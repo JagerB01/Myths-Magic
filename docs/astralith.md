@@ -1,6 +1,6 @@
-# Astralith Armour · Myths & Magic 1.0.23
+# Astralith Armour · Myths & Magic 1.0.24
 
-This build follows 1.0.22, including its Awakened Azsilva changes. It does not enable or bundle the experimental 1.0.21 expedition system. Install the paired behaviour and resource packs together. No MineScape or Cauldron update is required by this patch.
+This build combines Astralith, Awakened Azsilva, Arcane Ward and the [Alterrealm expedition framework](alterrealm-expeditions.md). Install the paired behaviour and resource packs together. Expedition entry requires an administrator to opt in each session.
 
 ## Existing worlds
 
@@ -34,4 +34,4 @@ On a backed-up world with the actual pack stack, check the following before gene
 1. Open a pre-update world with damaged, named, trimmed and enchanted Meteor gear worn and in containers. Inspect first- and third-person models, glint, PBR, tooltips and repair behaviour. Confirm ordinary falling and meteor showers.
 2. Use one to four pieces in mixed sets. Try swords, maces, arrows, piercing arrows and tridents. Check actual event order, timings, the fixed centre, sounds, particle visibility, walls and uneven ground.
 3. Verify a scaled Frontier pack and a boss with known maximum HP. Compare pre-modifier damage with actual damage after external buffs, armour, resistance and invulnerability frames. Check normal Martial, Ranged, Slayer and relic credit alongside Oathcaller, Wrathkindle and companions.
-4. Overlap two wells. Swap gear, change dimensions, disconnect, and return before cooldown expiry. Check performance mode and Realm tick time in crowded Blackreach and, on a compatible expedition build, Alterrealm encounters.
+4. Overlap two wells. Swap gear, change dimensions, disconnect, and return before cooldown expiry. Check performance mode and Realm tick time in crowded Blackreach and Alterrealm encounters.
