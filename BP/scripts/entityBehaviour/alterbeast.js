@@ -1,3 +1,4 @@
+import { extend } from "../expedition/controller.js";
 import {
     world,
     system
@@ -15,9 +16,10 @@ world.afterEvents.entityDie.subscribe((e) => {
         if (damager.getDynamicProperty("mm:altered") == false) return;
         const score = world.scoreboard.getObjective("mm:altered_time")
         if (score.getScore(damager) > 100) {
+            extend(damager.id,200)
             for (let i = 0; i < 20; i++) {
                 system.runTimeout(() => {
-                    score.addScore(damager, 10)
+                    if (!damager.isValid || !damager.hasTag("mm:exp_member")) return;
                     damager.playSound("alterrealm.tick", { volume: 0.5, pitch: 1.3 + i / 10 })
                 }, i)
             }
