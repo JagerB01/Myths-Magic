@@ -1,3 +1,4 @@
+import { finishAzsilvaEquip } from "../itemBehaviour/awakenedAzsilva.js";
 import { syncWard } from "./arcaneWard.js";
 import { bridgeMagicDisplay } from "../bridge_display.js";
 import {
@@ -94,6 +95,7 @@ function setRegenSpeed(player) {
             if (feet.hasTag("mm:boosted_mana_regen")) regen += base_regenSpeed / 4
         }
         syncWard(player, head, chest, legs, feet)
+        finishAzsilvaEquip(player, head, chest, legs, feet)
         const offHand = equippable.getEquipment("Offhand")
         if (player.hasTag("novelty:mm:sparkling_amulet")) {
             regen += base_regenSpeed / 2

@@ -99,6 +99,8 @@ import "./itemBehaviour/popsicle.js"
 import "./itemBehaviour/occuleye.js"
 import "./itemBehaviour/icarusBoots.js"
 import "./itemBehaviour/azsilvaCarrot.js"
+import { installAzsilvaEquip } from "./itemBehaviour/awakenedAzsilva.js"
+installAzsilvaEquip()
 import "./itemBehaviour/halberd.js"
 import "./itemBehaviour/demonArmour.js"
 import "./itemBehaviour/warpKey.js"

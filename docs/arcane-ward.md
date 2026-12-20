@@ -1,4 +1,4 @@
-# Awakened Azsilva · Myths & Magic 1.0.20
+# Awakened Azsilva · Myths & Magic 1.0.22
 
 ## Equipment and acquisition
 
@@ -12,6 +12,10 @@
 Both sets use enchantability 30, Azsilva Ingot repairs, the existing trim tag and +25% base mana regeneration per piece. Each awakened piece independently adds five percentage points of Arcane Ward capacity. Maximum capacity is 20%. No set bonus applies.
 
 Craft one `mm:arcane_heart` with Terragna Residue in all corners, a Sparkling Crystal in the centre and Alchatite Ingots in all four remaining spaces. The `mm:awakening_template` has no crafting, duplication or loot source in this pack. For testing use `/give @s mm:awakening_template 4`. Place the template, the corresponding ordinary Azsilva piece and the Heart in the vanilla smithing table. Only ordinary armour is a recipe base.
+
+## Creative equipment
+
+The add-on marks each unlocked Awakened Azsilva piece in a Creative player's inventory with a distinct internal item property. At the next five-tick mana update, if the worn piece carries the same marker and the original is still in its slot with matching data, the add-on clears that slot. A normal move or swap needs no correction. Existing spares, unmarked items and copies that lose the marker are left alone. The add-on does not reconcile older duplicates on load. Survival uses native equipment handling.
 
 ## MineScape integration
 
@@ -52,3 +56,4 @@ Before enabling on a Realm, use a disposable copy of the world with the target B
 2. Craft the Heart and test all four smithing operations. Verify a single Heart and template are consumed, names, damage, trims and enchantments transfer, and awakened items cannot be reused as bases. The [older Microsoft reference](https://github.com/MicrosoftDocs/minecraft-creator/blob/main/creator/Reference/Content/RecipeReference/Examples/RecipeDefinitions/minecraftRecipe_SmithingTransform.md) mentions a Netherite Ingot restriction. The [schema reference](https://github.com/MicrosoftDocs/minecraft-creator/blob/main/creator/Reference/Content/RecipeReference/Examples/RecipeDefinitions/recipe_smithing_transform.md) describes an item ID. Custom addition acceptance needs live confirmation. No scripted fallback is installed.
 3. With two players, try discounted, failed, delayed, channelled and multi-slot casts. Check the numeric bridge for independent caps, no free charge, 200-tick refresh at the cap, expiry and resets on death, dimension change, relog and restart.
 4. Check melee, projectile, explosion, direct fire and direct magic against an otherwise lethal hit. Repeat for a second unprotected hit. Verify fall, burning, Poison, Wither, zero damage and cancelled relic hits leave the charge intact. Test concurrent hits and relic multipliers for double mitigation.
+5. In Creative, put two identical awakened pieces in different slots. Equip one from the hotbar, then repeat using the inventory screen. Within five ticks the original slot should empty and the spare should remain. Repeat with all four pieces and a normal armour swap. Confirm that each tooltip shows regeneration and Ward on separate lines.

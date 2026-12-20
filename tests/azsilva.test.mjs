@@ -98,3 +98,18 @@ test("paired manifest versions and supported Script API", () => {
     }
     assert.equal(bp.dependencies.find(d => d.module_name === "@minecraft/server").version, "2.10.0");
 });
+
+test("each awakened tooltip has one line per bonus in every language", () => {
+    for (const lang of readdirSync(new URL("../RP/texts/",import.meta.url)).filter(l => l.endsWith(".lang"))) {
+        const lines = read("RP/texts/" + lang).toString().split(/\r?\n/);
+        for (const piece of pieces) {
+            const key = "tile.mm:awakened_azsilva_" + piece + ".tooltip=";
+            const matches = lines.filter(line => line.startsWith(key));
+            assert.equal(matches.length, 1, lang + " " + key);
+            const bonuses = matches[0].slice(key.length).split("~LINEBREAK~");
+            assert.equal(bonuses.length, 2);
+            assert.match(bonuses[0], /\+25%/);
+            assert.match(bonuses[1], /\+5%/);
+        }
+    }
+});
