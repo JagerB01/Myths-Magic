@@ -155,3 +155,6 @@ import "./worldInitialise.js"
 import "./descriptionText.js"
 import "./debugInfo.js"
 import "./deathMessages.js"
+
+import { installArcaneWard } from "./magicSystem/arcaneWard.js"
+installArcaneWard()

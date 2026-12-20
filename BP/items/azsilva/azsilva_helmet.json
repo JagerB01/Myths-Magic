@@ -48,7 +48,7 @@
                 ]
             },
             "minecraft:wearable": {
-                "protection": 3,
+                "protection": 2,
                 "slot": "slot.armor.head"
             }
         }

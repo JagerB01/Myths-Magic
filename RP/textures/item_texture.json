@@ -155,6 +155,24 @@
     "azsilva_raw": {
       "textures": "textures/items/azsilva_raw"
     },
+    "awakened_azsilva_helmet": {
+      "textures": "textures/items/armour/awakened_azsilva_helmet"
+    },
+    "awakened_azsilva_chestplate": {
+      "textures": "textures/items/armour/awakened_azsilva_chestplate"
+    },
+    "awakened_azsilva_leggings": {
+      "textures": "textures/items/armour/awakened_azsilva_leggings"
+    },
+    "awakened_azsilva_boots": {
+      "textures": "textures/items/armour/awakened_azsilva_boots"
+    },
+    "arcane_heart": {
+      "textures": "textures/items/arcane_heart"
+    },
+    "awakening_template": {
+      "textures": "textures/items/smithing_template/awakening"
+    },
     "azsilva_helmet": {
       "textures": "textures/items/armour/azsilva_helmet"
     },

@@ -6,6 +6,7 @@ import {
 
 import { validTarget, getElement, applyElementDamage, clampValue, getCurrentMana, getDirection, protEnchantLvl, getMaxMana, makeVector } from "./main.js";
 import { addCustomEffect } from "customEffects/main.js"
+// false = refundable failure, null = no effect without a refund, void/true = cast.
 export function runSpell(source, spell, level, originLoc, staff) {
     const enflamedL = world.scoreboard.getObjective("mm:enflamed_lvl")
     if (enflamedL !== undefined && enflamedL.hasParticipant(source.scoreboardIdentity)) {
@@ -110,7 +111,7 @@ export function runSpell(source, spell, level, originLoc, staff) {
         case "mm:cluster":
             return cluster(source, level, originLoc, staff)
         default:
-            return true;
+            return null;
     }
 }
 
@@ -309,7 +310,7 @@ function retrieval(player, level, loc, staff) {
             const xDif = entity.location.x - player.location.x;
             const zDif = entity.location.z - player.location.z;
             const yDif = player.location.y - entity.location.y;
-            if (entity.typeId === 'minecraft:player' && entity.isFlying) return;
+            if (entity.typeId === 'minecraft:player' && entity.isFlying) return null;
             entity.dimension.spawnParticle("minecraft:wind_explosion_emitter", entity.location)
             entity.dimension.playSound("spell.retrieval", entity.location)
             applyElementDamage(level * 1, entity, player, EntityDamageCause.entityAttack, "air")
@@ -317,7 +318,7 @@ function retrieval(player, level, loc, staff) {
             return;
         }
     }
-
+    return null;
 }
 
 function cauterise(player, level) {
@@ -409,7 +410,7 @@ function swap(player, level) {
             return true;
         }
     }
-    //return false
+    return null;
 }
 
 function glaciate(player, level) {
@@ -453,7 +454,7 @@ function teleport(player, level) {
         player.dimension.spawnParticle("mm:swap", playerLoc)
         player.dimension.playSound("spell.teleport", playerLoc)
         if ((face === "Up" || face === "Down") || !raycast.block.above().isAir) {
-            player.tryTeleport(
+            return player.tryTeleport(
                 {
                     x: block.x + faceLocation.x,
                     y: block.y + faceLocation.y + 1,
@@ -461,10 +462,10 @@ function teleport(player, level) {
                 },
                 {
                     checkForBlocks: false
-                });
+                }) || null;
         }
         else {
-            player.tryTeleport(
+            return player.tryTeleport(
                 {
                     x: block.x + 0.5,
                     y: block.y + 1,
@@ -472,7 +473,7 @@ function teleport(player, level) {
                 },
                 {
                     checkForBlocks: false
-                });
+                }) || null;
         }
     }
 }
@@ -531,7 +532,7 @@ function quake(player, level, loc) {
     const dim = player.dimension;
     const quakeLoc = player.dimension.getTopmostBlock({ x: loc.x, z: loc.z }, loc.y).above()
     if (quakeLoc.y + 8 < player.location.y) {
-        return;
+        return null;
     } else {
         dim.spawnParticle("mm:earthquake_smoke", quakeLoc)
         dim.playSound("spell.quake.cast", quakeLoc, { volume: 1, pitch: 0.6 })
@@ -652,13 +653,13 @@ function toxic(player, level, loc) {
 }
 
 function roots(player, level) {
-    if (player.hasTag("mm:roots_active")) return;
+    if (player.hasTag("mm:roots_active")) return null;
     const health = player.getComponent("minecraft:health")
     if (health.currentValue < health.defaultValue) {
         player.addTag("mm:roots_active")
         player.addTag("mm:roots_active_" + level)
         player.dimension.playSound("spell.roots", player.location, { pitch: 0.2, volume: 1.5 })
-    }
+    } else return null;
 }
 
 function thunderboltChain(damager, origin, target, prevTargets, damage, range, pitch, overrideOriginLoc) {
@@ -728,7 +729,7 @@ function chilling(player, level) {
 }
 
 function snowflake(player, level) {
-    if (player.hasTag("mm:snowflake_active")) return;
+    if (player.hasTag("mm:snowflake_active")) return null;
     player.addTag("mm:snowflake_active")
     player.addTag("mm:snowflake_active_" + level)
     player.dimension.playSound("spell.snowflake", player.location, { pitch: 2, volume: 1.5 })

@@ -1,3 +1,4 @@
+import { channelWard } from "./arcaneWard.js";
 import { trackLoadedEntities } from "../activeWork.js";
 import {
     world,
@@ -577,6 +578,7 @@ system.runInterval(() => {
             const afterMana = currentMana - removeAmount
             if (afterMana < 0) player.setDynamicProperty("mm:mana", 0)
             if (afterMana >= 0) player.setDynamicProperty("mm:mana", afterMana)
+            channelWard(player, Math.min(currentMana, removeAmount))
             const cd = held.getComponent("minecraft:cooldown")
             player.startItemCooldown(cd.cooldownCategory, 50);
         }
@@ -659,6 +661,7 @@ system.runInterval(() => {
             const afterMana = currentMana - removeAmount
             if (afterMana < 0) player.setDynamicProperty("mm:mana", 0)
             if (afterMana >= 0) player.setDynamicProperty("mm:mana", afterMana)
+            channelWard(player, Math.min(currentMana, removeAmount))
             const cd = held.getComponent("minecraft:cooldown")
             player.startItemCooldown(cd.cooldownCategory, 50);
         }

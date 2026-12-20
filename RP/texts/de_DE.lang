@@ -179,6 +179,16 @@ item.mm:bound_demon_leggings=§vDämonenbeinschutz§r
 item.mm:bound_demon_chestplate=§vDämonenharnisch§r
 item.mm:bound_demon_helmet=§vDämonenhelm§r
 
+item.mm:arcane_heart=Arkanes Herz
+item.mm:awakening_template=Erweckungsschablone
+item.mm:awakened_azsilva_helmet=Erweckter Azsilvahelm
+item.mm:awakened_azsilva_chestplate=Erweckter Azsilvaharnisch
+item.mm:awakened_azsilva_leggings=Erweckter Azsilvabeinschutz
+item.mm:awakened_azsilva_boots=Erweckte Azsilvastiefel
+tile.mm:awakened_azsilva_helmet.tooltip=+25% Manaregeneration, +5% maximale arkane Barriere
+tile.mm:awakened_azsilva_chestplate.tooltip=+25% Manaregeneration, +5% maximale arkane Barriere
+tile.mm:awakened_azsilva_leggings.tooltip=+25% Manaregeneration, +5% maximale arkane Barriere
+tile.mm:awakened_azsilva_boots.tooltip=+25% Manaregeneration, +5% maximale arkane Barriere
 item.mm:azsilva_boots=Azsilvastiefel
 item.mm:azsilva_chestplate=Azsilvaharnisch
 item.mm:azsilva_leggings=Azsilvabeinschutz

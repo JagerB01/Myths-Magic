@@ -179,6 +179,16 @@ item.mm:bound_demon_leggings=§vMallas Demoniacas§r
 item.mm:bound_demon_chestplate=§vPechera Demoniaca§r
 item.mm:bound_demon_helmet=§vCasco Demoniaco§r
 
+item.mm:arcane_heart=Corazón arcano
+item.mm:awakening_template=Plantilla de despertar
+item.mm:awakened_azsilva_helmet=Casco de azsilva despertada
+item.mm:awakened_azsilva_chestplate=Pechera de azsilva despertada
+item.mm:awakened_azsilva_leggings=Mallas de azsilva despertada
+item.mm:awakened_azsilva_boots=Botas de azsilva despertada
+tile.mm:awakened_azsilva_helmet.tooltip=+25% de regeneración de maná, +5% de barrera arcana máxima
+tile.mm:awakened_azsilva_chestplate.tooltip=+25% de regeneración de maná, +5% de barrera arcana máxima
+tile.mm:awakened_azsilva_leggings.tooltip=+25% de regeneración de maná, +5% de barrera arcana máxima
+tile.mm:awakened_azsilva_boots.tooltip=+25% de regeneración de maná, +5% de barrera arcana máxima
 item.mm:azsilva_boots=Botas de Azsilva
 item.mm:azsilva_chestplate=Pechera de Azsilva
 item.mm:azsilva_leggings=Mallas de Azsilva

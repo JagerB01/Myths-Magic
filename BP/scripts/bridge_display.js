@@ -23,3 +23,11 @@ export function bridgeMagicDisplay(player, kind, text) {
 world.afterEvents.playerLeave.subscribe(({playerId}) => {
   for (const key of last.keys()) if (key.startsWith(playerId + "|")) last.delete(key);
 });
+
+// Numeric state for MineScape, separate from the existing display text protocol.
+export function bridgeArcaneWard(player, ward) {
+  system.sendScriptEvent("msfm:arcane_ward", JSON.stringify({
+    player, current: ward?.current ?? 0, maximum: ward?.maximum ?? 0,
+    expires: ward?.expires ?? 0
+  }));
+}

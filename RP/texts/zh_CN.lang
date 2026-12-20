@@ -179,6 +179,16 @@ item.mm:bound_demon_leggings=§v恶魔护腿§r
 item.mm:bound_demon_chestplate=§v恶魔胸甲§r
 item.mm:bound_demon_helmet=§v恶魔头盔§r
 
+item.mm:arcane_heart=奥术之心
+item.mm:awakening_template=觉醒模板
+item.mm:awakened_azsilva_helmet=觉醒阿兹西尔瓦头盔
+item.mm:awakened_azsilva_chestplate=觉醒阿兹西尔瓦胸甲
+item.mm:awakened_azsilva_leggings=觉醒阿兹西尔瓦护腿
+item.mm:awakened_azsilva_boots=觉醒阿兹西尔瓦靴子
+tile.mm:awakened_azsilva_helmet.tooltip=魔力恢复 +25%，奥术护盾上限 +5%
+tile.mm:awakened_azsilva_chestplate.tooltip=魔力恢复 +25%，奥术护盾上限 +5%
+tile.mm:awakened_azsilva_leggings.tooltip=魔力恢复 +25%，奥术护盾上限 +5%
+tile.mm:awakened_azsilva_boots.tooltip=魔力恢复 +25%，奥术护盾上限 +5%
 item.mm:azsilva_boots=阿兹西尔瓦靴子
 item.mm:azsilva_chestplate=阿兹西尔瓦胸甲
 item.mm:azsilva_leggings=阿兹西尔瓦护腿

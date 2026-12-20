@@ -168,6 +168,16 @@ item.mm:bound_demon_leggings=§vJambières démoniaques§r
 item.mm:bound_demon_chestplate=§vPlastron démoniaque§r
 item.mm:bound_demon_helmet=§vCasque démoniaque§r
 
+item.mm:arcane_heart=Cœur arcanique
+item.mm:awakening_template=Modèle d’éveil
+item.mm:awakened_azsilva_helmet=Casque en azsilva éveillé
+item.mm:awakened_azsilva_chestplate=Plastron en azsilva éveillé
+item.mm:awakened_azsilva_leggings=Jambières en azsilva éveillées
+item.mm:awakened_azsilva_boots=Bottes en azsilva éveillées
+tile.mm:awakened_azsilva_helmet.tooltip=+25% de régénération de mana, +5% de protection arcanique maximale
+tile.mm:awakened_azsilva_chestplate.tooltip=+25% de régénération de mana, +5% de protection arcanique maximale
+tile.mm:awakened_azsilva_leggings.tooltip=+25% de régénération de mana, +5% de protection arcanique maximale
+tile.mm:awakened_azsilva_boots.tooltip=+25% de régénération de mana, +5% de protection arcanique maximale
 item.mm:azsilva_boots=Bottes en azsilva
 item.mm:azsilva_chestplate=Plastron en azsilva
 item.mm:azsilva_leggings=Jambières en azsilva

@@ -44,7 +44,7 @@
         ]
       },
       "minecraft:wearable": {
-        "protection": 8,
+        "protection": 6,
         "slot": "slot.armor.chest"
       }
     }

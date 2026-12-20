@@ -1,3 +1,4 @@
+import { beginWardCast } from "./arcaneWard.js";
 import {
     world,
     system,
@@ -16,6 +17,22 @@ export function refundMana(player, totalCost, numberSpells) {
     var newAmt = currentMana + (totalCost / (numberSpells * 2))
     if (newAmt > maxMana) newAmt = maxMana
     player.setDynamicProperty("mm:mana", newAmt)
+    return newAmt - currentMana
+}
+
+// All callers have checked affordability and applied their cost modifiers.
+// Keep the original refund and cooldown contract (only false is refundable).
+export function payForCast(player, manaCost, spellCount = 1) {
+    const before = getCurrentMana(player)
+    player.setDynamicProperty("mm:mana", before - manaCost)
+    const settle = beginWardCast(player, before - getCurrentMana(player), spellCount)
+    return (spell, level, location, staff) => {
+        const result = runSpell(player, spell, level, location, staff)
+        const failed = result == false
+        const refund = failed ? refundMana(player, manaCost, spellCount) : 0
+        settle?.(!failed && result !== null, refund)
+        return result
+    }
 }
 
 system.beforeEvents.startup.subscribe((event) => {
@@ -62,7 +79,7 @@ system.beforeEvents.startup.subscribe((event) => {
                 source.sendMessage("§7§oNot enough mana")
                 return;
             } else {
-                source.setDynamicProperty("mm:mana", getCurrentMana(source) - manaCost)
+                var cast = payForCast(source, manaCost, spellCount)
                 debugMessage(`§7${source.nameTag} used §d${Math.round(manaCost * 1000) / 1000} Mana§7.`)
             }
             if (offHand) {
@@ -85,9 +102,8 @@ system.beforeEvents.startup.subscribe((event) => {
             }
             if (spell1 !== undefined) {
                 cooldownAdd += getCooldown(spell1)
-                var spell1Worked = runSpell(source, spell1, level1)
+                var spell1Worked = cast(spell1, level1)
                 if (spell1Worked == false) {
-                    refundMana(source, manaCost, spellCount)
                     cooldownAdd -= getCooldown(spell1) * 0.7
                 }
             }
@@ -123,9 +139,8 @@ system.beforeEvents.startup.subscribe((event) => {
             system.runTimeout(() => {
 
                 if (spell2 !== undefined) {
-                    const spell2Worked = runSpell(source, spell2, level2)
+                    const spell2Worked = cast(spell2, level2)
                     if (spell2Worked == false) {
-                        refundMana(source, manaCost, spellCount)
                         cooldownAdd -= getCooldown(spell2)
                         const cd = item.getComponent("minecraft:cooldown")
                         source.startItemCooldown(cd.cooldownCategory, source.getItemCooldown(cd.cooldownCategory) - (getCooldown(spell2) * 0.7));
@@ -135,9 +150,8 @@ system.beforeEvents.startup.subscribe((event) => {
             system.runTimeout(() => {
 
                 if (spell3 !== undefined) {
-                    const spell3Worked = runSpell(source, spell3, level3)
+                    const spell3Worked = cast(spell3, level3)
                     if (spell3Worked == false) {
-                        refundMana(source, manaCost, spellCount)
                         const cd = item.getComponent("minecraft:cooldown")
                         source.startItemCooldown(cd.cooldownCategory, source.getItemCooldown(cd.cooldownCategory) - (getCooldown(spell3) * 0.7));
                     }
@@ -208,7 +222,7 @@ system.beforeEvents.startup.subscribe((event) => {
                 source.playSound("item.spellbook.fail")
                 return;
             } else {
-                source.setDynamicProperty("mm:mana", getCurrentMana(source) - manaCost)
+                var cast = payForCast(source, manaCost)
                 debugMessage(`§7${source.nameTag} used §d${manaCost} Mana§7.`)
             }
             if (offHand) {
@@ -272,9 +286,8 @@ system.beforeEvents.startup.subscribe((event) => {
                     }
                 }
             }
-            const spellWorked = runSpell(source, spell, 1)
+            const spellWorked = cast(spell, 1)
             if (spellWorked == false) {
-                refundMana(source, manaCost, 1)
                 cooldownTime -= getCooldown(spell) * 0.7
             }
             const cd = item.getComponent("minecraft:cooldown")

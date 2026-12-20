@@ -6,9 +6,8 @@ import {
 
 import { clampValue, getCurrentMana, getMana, debugMessage, getCooldown, getDurability, updateLore, getCost, getElement, getElementColour, getLore, spellList } from "magicSystem/main.js";
 
-import { refundMana } from "magicSystem/spellcasting.js"
+import { payForCast } from "magicSystem/spellcasting.js"
 
-import { runSpell } from "magicSystem/magicTriggered.js"
 
 const usableSpells = [
     "mm:burst",
@@ -94,7 +93,7 @@ world.afterEvents.playerSwingStart.subscribe((e) => {
         if (projectileSpells.includes(spell) || usableSpells.includes(spell)) dim.spawnParticle("minecraft:ice_evaporation_emitter", { x: loc.x + vd.x * (2.5), y: loc.y + vd.y * (2.5), z: loc.z + vd.z * (2.5) })
         return;
     } else {
-        player.setDynamicProperty("mm:mana", getCurrentMana(player) - manaCost)
+        var cast = payForCast(player, manaCost)
         debugMessage(`§7${player.nameTag} used §d${manaCost} Mana§7.`)
     }
     // Advancement hook disabled: player.runCommand("scriptevent mm:spellcast_staff")
@@ -173,9 +172,8 @@ world.afterEvents.playerSwingStart.subscribe((e) => {
     player.dimension.playSound("item.spellstaff.success", loc)
     if (!usableSpells.includes(spell)) {
         const spawnLoc = { x: loc.x + vd.x * (2.5), y: loc.y + vd.y * (2.5), z: loc.z + vd.z * (2.5) }
-        const spellWorked = runSpell(player, spell, 3, spawnLoc, true)
+        const spellWorked = cast(spell, 3, spawnLoc, true)
         if (spellWorked == false) {
-            refundMana(player, manaCost, 1)
             cooldownTime -= getCooldown(spell) * 0.7
         }
         triggered = true
@@ -189,9 +187,8 @@ world.afterEvents.playerSwingStart.subscribe((e) => {
                     if (hit) {
                         if (!hitLoc) hitLoc = particleLoc
                         if (dim.isChunkLoaded(hitLoc) == false) return;
-                        const spellWorked = runSpell(player, spell, 3, hitLoc, true)
+                        const spellWorked = cast(spell, 3, hitLoc, true)
                         if (spellWorked == false) {
-                            refundMana(player, manaCost, 1)
                             dim.spawnParticle("minecraft:ice_evaporation_emitter", hitLoc)
                         }
                         triggered = true

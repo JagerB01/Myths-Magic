@@ -179,6 +179,16 @@ item.mm:bound_demon_leggings=§vДемонические поножи§r
 item.mm:bound_demon_chestplate=§vДемоническая кираса§r
 item.mm:bound_demon_helmet=§vДемонический шлем§r
 
+item.mm:arcane_heart=Чародейское сердце
+item.mm:awakening_template=Шаблон пробуждения
+item.mm:awakened_azsilva_helmet=Пробуждённый азсильвовый шлем
+item.mm:awakened_azsilva_chestplate=Пробуждённая азсильвовая кираса
+item.mm:awakened_azsilva_leggings=Пробуждённые азсильвовые поножи
+item.mm:awakened_azsilva_boots=Пробуждённые азсильвовые ботинки
+tile.mm:awakened_azsilva_helmet.tooltip=+25% к восстановлению маны, +5% к максимальной магической защите
+tile.mm:awakened_azsilva_chestplate.tooltip=+25% к восстановлению маны, +5% к максимальной магической защите
+tile.mm:awakened_azsilva_leggings.tooltip=+25% к восстановлению маны, +5% к максимальной магической защите
+tile.mm:awakened_azsilva_boots.tooltip=+25% к восстановлению маны, +5% к максимальной магической защите
 item.mm:azsilva_boots=Азсильвовые ботинки
 item.mm:azsilva_chestplate=Азсильвовая кираса
 item.mm:azsilva_leggings=Азсильвовые поножи
