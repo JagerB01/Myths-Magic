@@ -103,18 +103,6 @@
     "mm:sanctuary_key_holder": {
         "sound": "stone"
     },
-    "mm:spellcrafter": {
-        "sound": "deepslate_bricks"
-    },
-    "mm:reforged_spellcrafter": {
-        "sound": "deepslate_bricks"
-    },
-    "mm:spell_manager": {
-        "sound": "wood"
-    },
-    "mm:scroll_crafter": {
-        "sound": "wood"
-    },
     "mm:arcane_deepslate": {
         "textures": "arcane_deepslate",
         "sound": "deepslate"

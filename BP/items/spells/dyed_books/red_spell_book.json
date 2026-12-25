@@ -4,11 +4,14 @@
         "description": {
             "identifier": "mm:red_spell_book",
             "menu_category": {
-                "category": "equipment"
+                "category": "none"
             }
         },
         "components": {
-            "minecraft:icon": "red_spell_book",
+            "minecraft:display_name": {
+                "value": "item.mm:spell_book"
+            },
+            "minecraft:icon": "magic_book",
             "minecraft:max_stack_size": 1,
             "minecraft:rarity": "epic",
             "mm:magic_book": {},

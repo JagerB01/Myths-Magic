@@ -1,27 +1,6 @@
 {
 	"format_version": "1.19.0",
 	"animation_controllers": {
-		"controller.animation.mage.crystal": {
-			"states": {
-				"default": {
-					"transitions": [
-						{
-							"active": "query.property('mm:using_crystal')"
-						}
-					]
-				},
-				"active": {
-					"animations": [
-						"use_crystal"
-					],
-					"transitions": [
-						{
-							"default": "!query.property('mm:using_crystal')"
-						}
-					]
-				}
-			}
-		},
 		"controller.animation.mage.hide": {
 			"states": {
 				"default": {

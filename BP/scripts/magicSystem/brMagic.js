@@ -106,6 +106,9 @@ export function bookSpells(book) {
         const id = book.getDynamicProperty(`mm:spell_${i}`);
         if (isBrSpell(id)) found.push({ spell: id, level: brLevel(book.getDynamicProperty(`mm:level_${i}`), id) });
     }
+    // A book straight from the creative menu or /give has only its item type.
+    const own = book.typeId.replace("_spell_book", "");
+    if (!found.length && isBrSpell(own)) found.push({ spell: own, level: 1 });
     return found;
 }
 

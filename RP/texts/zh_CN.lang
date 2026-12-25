@@ -142,24 +142,41 @@ item.mm:siphoning_scroll=Siphoning Scroll I
 item.mm:creative_scroll=创造模式卷轴
 item.mm:mystery_scroll=卷轴
 item.mm:spell_book=法术书
+item.mm:dash_spell_book=Book of Dash
+item.mm:launch_spell_book=Book of Launch
+item.mm:retrieval_spell_book=Book of Retrieval
+item.mm:supersonic_spell_book=Book of Supersonic
+item.mm:cloudsurf_spell_book=Book of Cloud Surf
+item.mm:hurricane_spell_book=Book of Hurricane
+item.mm:chilling_spell_book=Book of Chilling
+item.mm:snowflake_spell_book=Book of Snowflake
+item.mm:glaciate_spell_book=Book of Glaciate
+item.mm:snowball_spell_book=Book of Snowball
+item.mm:icicle_spell_book=Book of Icicle
+item.mm:burst_spell_book=Book of Burst
+item.mm:cauterise_spell_book=Book of Cauterise
+item.mm:overheat_spell_book=Book of Overheat
+item.mm:guardian_spell_book=Book of Guardian
+item.mm:cluster_spell_book=Book of Cluster
+item.mm:hellfire_spell_book=Book of Hellfire
+item.mm:bolt_spell_book=Book of Bolt
+item.mm:spark_spell_book=Book of Spark
+item.mm:overclock_spell_book=Book of Overclock
+item.mm:thunderbolt_spell_book=Book of Thunderbolt
+item.mm:terraform_spell_book=Book of Terraform
+item.mm:entangle_spell_book=Book of Entangle
+item.mm:roots_spell_book=Book of Roots
+item.mm:toxic_spell_book=Book of Toxic
+item.mm:quake_spell_book=Book of Quake
+item.mm:meteor_spell_book=Book of Meteor
+item.mm:swap_spell_book=Book of Swap
+item.mm:shadow_spell_book=Book of Shadow
+item.mm:purify_spell_book=Book of Purify
+item.mm:teleport_spell_book=Book of Teleport
+item.mm:siphoning_spell_book=Book of Siphoning
+item.mm:imprison_spell_book=Book of Imprison
 item.mm:staff=Staff
 
-item.mm:red_spell_book=红色法术书
-item.mm:orange_spell_book=橙色法术书
-item.mm:yellow_spell_book=黄色法术书
-item.mm:lime_spell_book=黄绿色法术书
-item.mm:green_spell_book=绿色法术书
-item.mm:cyan_spell_book=青色法术书
-item.mm:blue_spell_book=蓝色法术书
-item.mm:light_blue_spell_book=淡蓝色法术书
-item.mm:purple_spell_book=紫色法术书
-item.mm:magenta_spell_book=品红色法术书
-item.mm:pink_spell_book=粉色法术书
-item.mm:white_spell_book=白色法术书
-item.mm:gray_spell_book=灰色法术书
-item.mm:light_gray_spell_book=淡灰色法术书
-item.mm:black_spell_book=黑色法术书
-item.mm:brown_spell_book=棕色法术书
 
 item.mm:ancient_texts=古代典籍
 
@@ -181,11 +198,6 @@ item.mm:thunder_mask=雷鸣面具
 tile.mm:orb_ponderer.name=法术锻造台
 entity.mm:orb_ponderer_orb.name=Pondering Orb
 item.mm:pondering_book=Pondering Book
-tile.mm:spellcrafter.name=法术锻造台 (Worn)
-tile.mm:reforged_spellcrafter.name=重铸法术锻造台
-tile.mm:spell_manager.name=法术管理器
-tile.mm:scroll_crafter.name=卷轴锻造台
-item.mm:spellcrafter_core=法术锻造台核心
 
 item.mm:experience_orb=Experience Orb
 
@@ -710,51 +722,20 @@ orb_ponderer.toxicity.desc=Projectile Attacks poison mobs.
 ## hints
 
 action.hint.exit.mm:stray_polar_bear=按潜行键下骑
-action.interact.mage=给予闪光水晶
+action.interact.mage=Offer Item
 action.interact.popsicle=喂食
 
 ##this is empty intentionally
 action.hint.exit.mm:air_surfer=
 
-spellcrafter.scroll_dropped=已丢弃选中的卷轴。
 spellcrafter.no_scrolls=你的物品栏中必须有一张卷轴。
-spellcrafter.scroll_full_durability=只有使用过的卷轴才能被修复。
-spellcrafter.out_of_power=给予法师一个闪光水晶可为法术锻造台充能。
 spellcrafter.held_item_invalid=你必须手持法术书或卷轴才能使用。
 spellcrafter.no_held_item=未持有物品。
-spellcrafter.cannot_duplicate=This spell cannot be applied more than once.
 
-reforged_spellcrafter.out_of_power=使用闪光水晶为法术锻造台充能。
 
-spell_manager.no_dyes=未持有染料。
 spell_manager.no_templates=No applicable Smithing Templates are held.
-spell_manager.empty_scroll=选中的卷轴是空的。
-spell_manager.held_item_invalid=You must hold a Spell Book, Staff or Scroll to use.
-spell_manager.no_held_item=未持有物品。
-spell_manager.same_spell=无法重新排序两个相同的法术。
 
-scroll_crafter.held_item_invalid=你必须手持空白卷轴才能使用。
-scroll_crafter.no_held_item=未持有物品。
-scroll_crafter.no_recipes=未知配方。
-scroll_crafter.insufficient_items=材料不足。
 
-spell_manager.black_dye=黑色染料
-spell_manager.light_gray_dye=淡灰色染料
-spell_manager.gray_dye=灰色染料
-spell_manager.white_dye=白色染料
-spell_manager.red_dye=红色染料
-spell_manager.orange_dye=橙色染料
-spell_manager.yellow_dye=黄色染料
-spell_manager.lime_dye=黄绿色染料
-spell_manager.green_dye=绿色染料
-spell_manager.light_blue_dye=淡蓝色染料
-spell_manager.cyan_dye=青色染料
-spell_manager.blue_dye=蓝色染料
-spell_manager.purple_dye=紫色染料
-spell_manager.magenta_dye=品红色染料
-spell_manager.pink_dye=粉色染料
-spell_manager.brown_dye=棕色染料
-spell_manager.remove_dye=移除染料
 
 ancient_texts.all_known=这本书已无法再教你任何东西。
 
@@ -807,9 +788,6 @@ tile.mm:ancient_texts.tooltip=Use for a blank Enchanted Scroll
 tile.mm:mystery_scroll.tooltip=Contains a Spell
 tile.mm:creative_scroll.tooltip=§uContains any Spell
 
-tile.mm:spellcrafter.tooltip=Limited Uses, Recharged by Mages
-tile.mm:scroll_crafter.tooltip=Replaced by the Rune Table
-tile.mm:spell_manager.tooltip=Replaced by the Spellcrafter
 tile.mm:orb_ponderer.tooltip=Add, Upgrade and Repair Spells
 tile.mm:pondering_book.tooltip=Apply Enchantments
 tile.mm:azsilva_axe.tooltip=+7 Chop Efficiency
@@ -918,7 +896,7 @@ death.mm.revoid=was destroyed by §c§k
 ##game loading
 mm:tips.game.1=Be careful of suspicious looking chests.
 mm:tips.game.2=The number of unique Spellbooks is.. over 9000!
-mm:tips.game.3=The Reforged Spellcrafter can be recharged using hoppers.
+mm:tips.game.3=The Spellcrafter in a Sparkling Tower never runs out, but breaking it angers Mages.
 mm:tips.game.5=Sanctuary Keepers will attack anything that has their precious key.
 mm:tips.game.6=The Imprison Spell can be used to drain the mana of mobs that cast spells.
 mm:tips.game.7=The Quake Spell can only damage mobs that are on the ground.
@@ -941,8 +919,8 @@ mm:tips.game.23=Armour crafted from Azsilva will restore mana when equipped.
 mm:tips.game.24=Meteorite Armour lets you unleash powerful crash attacks.
 mm:tips.game.26=Craft a Longshot to travel in speed AND style.
 mm:tips.game.27=Magnetic Pistons can move any magnetic material like nothing.
-mm:tips.game.28=Spells in a Spellbook will gain EXP as you use them.
-mm:tips.game.29=Spells from a Staff are always cast at Level III.
+mm:tips.game.28=Spells can be upgraded at the Spellcrafter, even after they are on a Staff or in a Spell Book.
+mm:tips.game.29=Swing a Staff to cast its spell. Use a Spell Book or Scroll to cast from those.
 mm:tips.game.30=There are over 100 different apperances that a Staff can take.
 mm:tips.game.31=You don't want to be caught in the Twisted Woods after sundown.
 mm:tips.game.32=Sacred Statues can only be harmed with Pickaxes!
@@ -967,8 +945,6 @@ adv.mm:trinket_collector.title=Trinket Collector
 adv.mm:trinket_collector.desc=Acquire an Amulet Core
 adv.mm:study_well.title=Study Well!
 adv.mm:study_well.desc=Use the Ancient Texts
-adv.mm:makeshift_wizardry.title=Makeshift-Wizardry
-adv.mm:makeshift_wizardry.desc=Use a Sparkling Crystal to charge a Reforged Spellcrafter
 adv.mm:special_silverwear.title=Special Silverwear
 adv.mm:special_silverwear.desc=Create Azsilva armour to help regenerate your mana
 adv.mm:myths_and_magic.title=Myths & Magic
@@ -1006,7 +982,7 @@ adv.mm:take_good_care.desc=Find, love and cherish a Pink Plushie
 adv.mm:you_shall_not_pass.title=You Shall Not Pass!
 adv.mm:you_shall_not_pass.desc=Use a Staff to cast some magic
 adv.mm:design_detail.title=Design Detail
-adv.mm:design_detail.desc=Use the Spell Manager to apply a Staff Design
+adv.mm:design_detail.desc=Use the Spellcrafter to apply a Staff Design
 adv.mm:pure_stardust.title=Pure Stardust
 adv.mm:pure_stardust.desc=Obtain a Meteor Ingot
 adv.mm:flash_fire.title=Flash Fire

@@ -7,11 +7,6 @@
             "is_spawnable": true,
             "is_summonable": true,
             "properties": {
-                "mm:using_crystal": {
-                    "client_sync": true,
-                    "default": false,
-                    "type": "bool"
-                },
                 "mm:hiding": {
                     "client_sync": true,
                     "default": false,
@@ -25,15 +20,6 @@
                     "attack_cooldown_time": 5,
                     "attack_cooldown_complete_event": {
                         "event": "mm:hide_cooldown_end",
-                        "target": "self"
-                    }
-                }
-            },
-            "mm:use_crystal_timer": {
-                "minecraft:timer": {
-                    "time": 5,
-                    "time_down_event": {
-                        "event": "mm:finish_crystal_use",
                         "target": "self"
                     }
                 }
@@ -182,53 +168,12 @@
                                         {
                                             "test": "has_equipment",
                                             "subject": "other",
-                                            "value": "mm:sparkling_crystal"
-                                        },
-                                        {
-                                            "test": "bool_property",
-                                            "domain": "mm:hiding",
-                                            "value": false
-                                        },
-                                        {
-                                            "test": "bool_property",
-                                            "domain": "mm:using_crystal",
-                                            "value": false
-                                        }
-                                    ]
-                                }
-                            ],
-                            "event": "mm:use_crystal"
-                        },
-                        "cooldown": 2,
-                        "cooldown_after_being_attacked": 2,
-                        "interact_text": "action.interact.mage",
-                        "use_item": true
-                    },
-                    {
-                        "on_interact": {
-                            "filters": [
-                                {
-                                    "all_of": [
-                                        {
-                                            "test": "has_equipment",
-                                            "subject": "other",
-                                            "operator": "!=",
-                                            "value": "mm:sparkling_crystal"
-                                        },
-                                        {
-                                            "test": "has_equipment",
-                                            "subject": "other",
                                             "operator": "!=",
                                             "value": "air"
                                         },
                                         {
                                             "test": "bool_property",
                                             "domain": "mm:hiding",
-                                            "value": false
-                                        },
-                                        {
-                                            "test": "bool_property",
-                                            "domain": "mm:using_crystal",
                                             "value": false
                                         }
                                     ]
@@ -347,35 +292,6 @@
                 "queue_command": {
                     "command": [
                         "playanimation @s animation.mage.shake_head"
-                    ]
-                }
-            },
-            "mm:use_crystal": {
-                "stop_movement": {
-                    "stop_horizontal_movement": true,
-                    "stop_vertical_movement": false
-                },
-                "queue_command": {
-                    "command": [
-                        "effect @s slowness 5 99 true"
-                    ]
-                },
-                "add": {
-                    "component_groups": [
-                        "mm:use_crystal_timer"
-                    ]
-                },
-                "set_property": {
-                    "mm:using_crystal": true
-                }
-            },
-            "mm:finish_crystal_use": {
-                "set_property": {
-                    "mm:using_crystal": false
-                },
-                "remove": {
-                    "component_groups": [
-                        "mm:use_crystal_timer"
                     ]
                 }
             },

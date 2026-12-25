@@ -1,8 +1,4 @@
 import {
-    ItemStack
-} from "@minecraft/server";
-
-import {
     ActionFormData
 } from "@minecraft/server-ui";
 
@@ -296,25 +292,6 @@ const spellInfo = [
 
 ]
 
-const useableDyes = [
-    "minecraft:white_dye",
-    "minecraft:light_gray_dye",
-    "minecraft:gray_dye",
-    "minecraft:black_dye",
-    "minecraft:brown_dye",
-    "minecraft:red_dye",
-    "minecraft:orange_dye",
-    "minecraft:yellow_dye",
-    "minecraft:lime_dye",
-    "minecraft:green_dye",
-    "minecraft:cyan_dye",
-    "minecraft:light_blue_dye",
-    "minecraft:blue_dye",
-    "minecraft:purple_dye",
-    "minecraft:magenta_dye",
-    "minecraft:pink_dye"
-]
-
 function getElementText(id) {
     const spell = spellInfo.find(lookup => lookup.id === id);
     if (spell == undefined) {
@@ -405,25 +382,24 @@ function getAllPatterns(player, staffId) {
 export function designStaffMenu(player, item, block, back) {
     const designs = getAllPatterns(player, item.typeId)
     if (designs.length == 0) {
-        // a dye is only a requirement if the spellbook isnt dyed
         player.sendMessage({ translate: "spell_manager.no_templates" })
         block.dimension.playSound("close.bamboo_wood_trapdoor", block.location, { volume: 1, pitch: 0.5 })
         return;
     }
-    let dyeBook = new ActionFormData();
-    dyeBook.title("mm:spell_crafter_grid_menu")
-    dyeBook.body("Choose a Design")
+    let form = new ActionFormData();
+    form.title("mm:spell_crafter_grid_menu")
+    form.body("Choose a Design")
     var buttonArray = []
-    for (const dye of designs) {
-        if (!item.typeId.includes(dye) && !buttonArray.includes(dye)) {
-            var pattern = dye.replace("mm:", "").split("_")[0]
+    for (const design of designs) {
+        if (!item.typeId.includes(design) && !buttonArray.includes(design)) {
+            var pattern = design.replace("mm:", "").split("_")[0]
             var texture = pattern
             if (texture == "alter") texture += "realm"
-            dyeBook.button({ translate: "spell_manager." + pattern }, "textures/items/smithing_template/" + texture)
-            buttonArray.push(dye)
+            form.button({ translate: "spell_manager." + pattern }, "textures/items/smithing_template/" + texture)
+            buttonArray.push(design)
         }
     }
-    dyeBook.show(player).then(r => {
+    form.show(player).then(r => {
         if (r.canceled) {
             back()
             return;
@@ -441,7 +417,7 @@ function trimHeldItem(player, item, block, trimId) {
     const equippable = player.getComponent("minecraft:equippable");
     if (equippable.getEquipment("Mainhand").typeId !== item.typeId) return;
 
-    if (checkHasDye(player, trimId) == false) return;
+    if (hasItem(player, trimId) == false) return;
     player.runCommand("clear @s " + trimId + " -1 1")
     const newStaff = convertStaff(item, item.getDynamicProperty("mm:spell"), trimId.replace("mm:", "").split("_")[0])
     equippable.setEquipment("Mainhand", newStaff)
@@ -452,64 +428,7 @@ function trimHeldItem(player, item, block, trimId) {
     // Advancement hook disabled: player.runCommand("scriptevent mm:trimmed_staff")
 }
 
-function getAllDyes(player) {
-    var array = []
-    const inv = player.getComponent("minecraft:inventory");
-    const container = inv.container;
-    for (var i = 0; i < inv.inventorySize; i++) {
-        let slot = container.getSlot(i);
-        if (slot !== undefined && slot.isValid && slot.hasItem()) {
-            if (useableDyes.includes(slot.typeId)) {
-                const item = slot.getItem()
-                var colour = item.typeId.replace("minecraft:", "")
-                colour = colour.replace("_dye", "")
-                const element = [item.typeId, item.localizationKey, colour]
-                if (!array.includes(element)) {
-                    array.push(element)
-                }
-            }
-        }
-    }
-    return array
-}
-
-export function dyeSpellMenu(player, item, block, back) {
-    const dyes = getAllDyes(player)
-    if (dyes.length == 0 && item.typeId == "mm:spell_book") {
-        // a dye is only a requirement if the spellbook isnt dyed
-        player.sendMessage({ translate: "spell_manager.no_dyes" })
-        block.dimension.playSound("close.bamboo_wood_trapdoor", block.location, { volume: 1, pitch: 0.5 })
-        return;
-    }
-    let dyeBook = new ActionFormData();
-    dyeBook.title("mm:spell_crafter_grid_menu")
-    dyeBook.body("Choose a Dye")
-    var buttonArray = []
-    if (item.typeId !== "mm:spell_book") {
-        dyeBook.button({ translate: "spell_manager.remove_dye" }, "textures/items/magic_book")
-        buttonArray.push("undyed")
-    }
-    for (const dye of dyes) {
-        if (!item.typeId.includes(dye[2]) && !buttonArray.includes(dye[2])) {
-            dyeBook.button({ translate: "spell_manager." + dye[0].replace("minecraft:", "") }, "textures/items/dyed/magic_book_" + dye[2])
-            buttonArray.push(dye[2])
-        }
-    }
-    dyeBook.show(player).then(r => {
-        if (r.canceled) {
-            back()
-            return;
-        } else {
-            dyeHeldItem(player, item, block, buttonArray[r.selection])
-            block.dimension.playSound("close.bamboo_wood_trapdoor", block.location, { volume: 1, pitch: 1.5 })
-            return;
-        }
-    }).catch(e => {
-        console.error(e, e.stack);
-    });
-}
-
-function checkHasDye(player, itemId) {
+function hasItem(player, itemId) {
     const inv = player.getComponent("minecraft:inventory");
     const container = inv.container;
     for (var i = 0; i < inv.inventorySize; i++) {
@@ -521,30 +440,4 @@ function checkHasDye(player, itemId) {
         }
     }
     return false
-}
-
-function copyProperties(newBook, oldBook) {
-    const fromProperties = oldBook.getDynamicPropertyIds()
-    for (const id of fromProperties) {
-        newBook.setDynamicProperty(id, oldBook.getDynamicProperty(id))
-    }
-    newBook.setLore(oldBook.getLore())
-    if (oldBook.nameTag !== undefined) newBook.nameTag = oldBook.nameTag
-    newBook.lockMode = oldBook.lockMode
-    newBook.keepOnDeath = oldBook.keepOnDeath
-}
-
-function dyeHeldItem(player, item, block, colour) {
-    const equippable = player.getComponent("minecraft:equippable");
-    if (equippable.getEquipment("Mainhand").typeId !== item.typeId) return;
-    var newItemId = "mm:spell_book"
-    if (colour !== "undyed") {
-        const dyeId = "minecraft:" + colour + "_dye"
-        if (checkHasDye(player, dyeId) == false) return;
-        newItemId = "mm:" + colour + "_spell_book"
-        player.runCommand("clear @s " + dyeId + " -1 1")
-    }
-    const newBook = new ItemStack(newItemId, 1)
-    copyProperties(newBook, item)
-    equippable.setEquipment("Mainhand", newBook)
 }

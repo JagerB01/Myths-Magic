@@ -142,24 +142,41 @@ item.mm:siphoning_scroll=Siphoning Scroll I
 item.mm:creative_scroll=Creative Scroll
 item.mm:mystery_scroll=Pergamino
 item.mm:spell_book=Libro de hechizos
+item.mm:dash_spell_book=Book of Dash
+item.mm:launch_spell_book=Book of Launch
+item.mm:retrieval_spell_book=Book of Retrieval
+item.mm:supersonic_spell_book=Book of Supersonic
+item.mm:cloudsurf_spell_book=Book of Cloud Surf
+item.mm:hurricane_spell_book=Book of Hurricane
+item.mm:chilling_spell_book=Book of Chilling
+item.mm:snowflake_spell_book=Book of Snowflake
+item.mm:glaciate_spell_book=Book of Glaciate
+item.mm:snowball_spell_book=Book of Snowball
+item.mm:icicle_spell_book=Book of Icicle
+item.mm:burst_spell_book=Book of Burst
+item.mm:cauterise_spell_book=Book of Cauterise
+item.mm:overheat_spell_book=Book of Overheat
+item.mm:guardian_spell_book=Book of Guardian
+item.mm:cluster_spell_book=Book of Cluster
+item.mm:hellfire_spell_book=Book of Hellfire
+item.mm:bolt_spell_book=Book of Bolt
+item.mm:spark_spell_book=Book of Spark
+item.mm:overclock_spell_book=Book of Overclock
+item.mm:thunderbolt_spell_book=Book of Thunderbolt
+item.mm:terraform_spell_book=Book of Terraform
+item.mm:entangle_spell_book=Book of Entangle
+item.mm:roots_spell_book=Book of Roots
+item.mm:toxic_spell_book=Book of Toxic
+item.mm:quake_spell_book=Book of Quake
+item.mm:meteor_spell_book=Book of Meteor
+item.mm:swap_spell_book=Book of Swap
+item.mm:shadow_spell_book=Book of Shadow
+item.mm:purify_spell_book=Book of Purify
+item.mm:teleport_spell_book=Book of Teleport
+item.mm:siphoning_spell_book=Book of Siphoning
+item.mm:imprison_spell_book=Book of Imprison
 item.mm:staff=Staff
 
-item.mm:red_spell_book=Libro de Hechizos Rojo
-item.mm:orange_spell_book=Libro de Hechizos Naranja
-item.mm:yellow_spell_book=Libro de Hechizos Amarillo
-item.mm:lime_spell_book=Libro de Hechizos Verde Lima
-item.mm:green_spell_book=Libro de Hechizos Verde
-item.mm:cyan_spell_book=Libro de Hechizos Cian
-item.mm:blue_spell_book=Libro de Hechizos Azul
-item.mm:light_blue_spell_book=Libro de Hechizos Azul Claro
-item.mm:purple_spell_book=Libro de Hechizos Morado
-item.mm:magenta_spell_book=Libro de Hechizos Magenta
-item.mm:pink_spell_book=Libro de Hechizos Rosa
-item.mm:white_spell_book=Libro de Hechizos Blanco
-item.mm:gray_spell_book=Libro de Hechizos Gris
-item.mm:light_gray_spell_book=Libro de Hechizos Gris Claro
-item.mm:black_spell_book=Libro de Hechizos Negro
-item.mm:brown_spell_book=Libro de Hechizos Marrón
 
 item.mm:ancient_texts=Textos Antigüos 
 
@@ -181,11 +198,6 @@ item.mm:thunder_mask=Mascara del trueno
 tile.mm:orb_ponderer.name=Creador de hechizos
 entity.mm:orb_ponderer_orb.name=Pondering Orb
 item.mm:pondering_book=Pondering Book
-tile.mm:spellcrafter.name=Creador de hechizos (Worn)
-tile.mm:reforged_spellcrafter.name=Creador de hechizos reforjado
-tile.mm:spell_manager.name=administrador de hechizos
-tile.mm:scroll_crafter.name=Mesa de creación de pergaminos
-item.mm:spellcrafter_core=Núcleo del creador de hechizos
 
 item.mm:experience_orb=Experience Orb
 
@@ -710,52 +722,21 @@ orb_ponderer.toxicity.desc=Projectile Attacks poison mobs.
 ## hints
 
 action.hint.exit.mm:stray_polar_bear=Presiona SHIFT para desmontar
-action.interact.mage=dar cristal resplandeciente
+action.interact.mage=Offer Item
 action.interact.popsicle=alimentar
 
 ##this is empty intentionally
 action.hint.exit.mm:air_surfer=
 
-spellcrafter.scroll_dropped=El pergamino seleccionado se ha soltado.
 spellcrafter.no_scrolls=Debes tener qlmenos un pergamino en tu inventario.
-spellcrafter.scroll_full_durability=Sólo se pueden restaurar los pergaminos utilizados previamente.
-spellcrafter.out_of_power=A los magos se les puede dar un Cristal Resplandeciente para recargar al Creador de Hechizos.
 spellcrafter.held_item_invalid=Debes sostener un pergamino o libro de hechizos para interactuar.
 spellcrafter.no_held_item=No Se sostiene ningún item.
-spellcrafter.cannot_duplicate=This spell cannot be applied more than once.
 
-reforged_spellcrafter.out_of_power=Usa un cristal Resplandeciente para recargar el creador de hechizos.
 
-spell_manager.no_dyes=No se sustiene ningun tinte.
 spell_manager.no_templates=No applicable Smithing Templates are held.
-spell_manager.empty_scroll=El pergamino elegido está vacio.
-spell_manager.held_item_invalid=You must hold a Spell Book, Staff or Scroll to use.
-spell_manager.no_held_item=No se sostiene ningún item.
-spell_manager.same_spell=No se pueden reordenar dos copias del mismo hechizo.
 
 
-scroll_crafter.held_item_invalid=Debes tener un Pergamino vacío para usar.
-scroll_crafter.no_held_item=No se retiene ningún artículo.
-scroll_crafter.no_recipes=Sin recetas aprendidas.
-scroll_crafter.insufficient_items=Sin suficientes Materiales.
 
-spell_manager.black_dye=Negro
-spell_manager.light_gray_dye=Gris Claro
-spell_manager.gray_dye=Gris
-spell_manager.white_dye=Blanco
-spell_manager.red_dye=Rojo
-spell_manager.orange_dye=Naranja
-spell_manager.yellow_dye=Amarillo
-spell_manager.lime_dye=Verde Lima
-spell_manager.green_dye=Verde
-spell_manager.light_blue_dye=Azul Claro
-spell_manager.cyan_dye=Cian
-spell_manager.blue_dye=Azul
-spell_manager.purple_dye=Morado
-spell_manager.magenta_dye=Magenta
-spell_manager.pink_dye=Rosa
-spell_manager.brown_dye=Marrón
-spell_manager.remove_dye=Quitar Tinte
 
 ancient_texts.all_known=No hay nada más que este libro te pueda enseñar.
 
@@ -808,9 +789,6 @@ tile.mm:ancient_texts.tooltip=Use for a blank Enchanted Scroll
 tile.mm:mystery_scroll.tooltip=Contains a Spell
 tile.mm:creative_scroll.tooltip=§uContains any Spell
 
-tile.mm:spellcrafter.tooltip=Limited Uses, Recharged by Mages
-tile.mm:scroll_crafter.tooltip=Replaced by the Rune Table
-tile.mm:spell_manager.tooltip=Replaced by the Spellcrafter
 tile.mm:orb_ponderer.tooltip=Add, Upgrade and Repair Spells
 tile.mm:pondering_book.tooltip=Apply Enchantments
 tile.mm:azsilva_axe.tooltip=+7 Chop Efficiency
@@ -919,7 +897,7 @@ death.mm.revoid=was destroyed by §c§k
 ##game loading
 mm:tips.game.1=Be careful of suspicious looking chests.
 mm:tips.game.2=The number of unique Spellbooks is.. over 9000!
-mm:tips.game.3=The Reforged Spellcrafter can be recharged using hoppers.
+mm:tips.game.3=The Spellcrafter in a Sparkling Tower never runs out, but breaking it angers Mages.
 mm:tips.game.5=Sanctuary Keepers will attack anything that has their precious key.
 mm:tips.game.6=The Imprison Spell can be used to drain the mana of mobs that cast spells.
 mm:tips.game.7=The Quake Spell can only damage mobs that are on the ground.
@@ -942,8 +920,8 @@ mm:tips.game.23=Armour crafted from Azsilva will restore mana when equipped.
 mm:tips.game.24=Meteorite Armour lets you unleash powerful crash attacks.
 mm:tips.game.26=Craft a Longshot to travel in speed AND style.
 mm:tips.game.27=Magnetic Pistons can move any magnetic material like nothing.
-mm:tips.game.28=Spells in a Spellbook will gain EXP as you use them.
-mm:tips.game.29=Spells from a Staff are always cast at Level III.
+mm:tips.game.28=Spells can be upgraded at the Spellcrafter, even after they are on a Staff or in a Spell Book.
+mm:tips.game.29=Swing a Staff to cast its spell. Use a Spell Book or Scroll to cast from those.
 mm:tips.game.30=There are over 100 different apperances that a Staff can take.
 mm:tips.game.31=You don't want to be caught in the Twisted Woods after sundown.
 mm:tips.game.32=Sacred Statues can only be harmed with Pickaxes!
@@ -968,8 +946,6 @@ adv.mm:trinket_collector.title=Trinket Collector
 adv.mm:trinket_collector.desc=Acquire an Amulet Core
 adv.mm:study_well.title=Study Well!
 adv.mm:study_well.desc=Use the Ancient Texts
-adv.mm:makeshift_wizardry.title=Makeshift-Wizardry
-adv.mm:makeshift_wizardry.desc=Use a Sparkling Crystal to charge a Reforged Spellcrafter
 adv.mm:special_silverwear.title=Special Silverwear
 adv.mm:special_silverwear.desc=Create Azsilva armour to help regenerate your mana
 adv.mm:myths_and_magic.title=Myths & Magic
@@ -1007,7 +983,7 @@ adv.mm:take_good_care.desc=Find, love and cherish a Pink PlushiePlushie
 adv.mm:you_shall_not_pass.title=You Shall Not Pass!
 adv.mm:you_shall_not_pass.desc=Use a Staff to cast some magic
 adv.mm:design_detail.title=Design Detail
-adv.mm:design_detail.desc=Use the Spell Manager to apply a Staff Design
+adv.mm:design_detail.desc=Use the Spellcrafter to apply a Staff Design
 adv.mm:pure_stardust.title=Pure Stardust
 adv.mm:pure_stardust.desc=Obtain a Meteor Ingot
 adv.mm:flash_fire.title=Flash Fire

@@ -549,36 +549,6 @@
       "sounds": ["sounds/mobs/mage/refuse_crystal"],
       "subtitle": "subtitles.entity.mage.refuse"
     },
-    "mob.mage.use_crystal": {
-      "category": "neutral",
-      "sounds": ["sounds/mobs/mage/use_crystal"],
-      "subtitle": "subtitles.entity.mage.spellcast"
-    },
-    "block.spellcrafter.fail": {
-      "category": "block",
-      "sounds": ["sounds/blocks/spellcrafter/fail"],
-      "subtitle": "Spellcrafter Rejects"
-    },
-    "block.spellcrafter.use_1": {
-      "category": "block",
-      "sounds": ["sounds/blocks/spellcrafter/use1"],
-      "subtitle": "Spellcrafter Sparkles"
-    },
-    "block.spellcrafter.use_2": {
-      "category": "block",
-      "sounds": ["sounds/blocks/spellcrafter/use2"],
-      "subtitle": "Spellcrafter Shimmers"
-    },
-    "block.spellcrafter.use_3": {
-      "category": "block",
-      "sounds": ["sounds/blocks/spellcrafter/use3"],
-      "subtitle": "Spellcrafter Fades"
-    },
-    "block.spellcrafter.use_4": {
-      "category": "block",
-      "sounds": ["sounds/blocks/spellcrafter/use4"],
-      "subtitle": "Spellcrafter Drains"
-    },
     "item.icarus_boots.equip": {
       "category": "player",
       "sounds": ["sounds/items/icarus_boots/equip"],

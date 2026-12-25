@@ -20,35 +20,21 @@ system.beforeEvents.startup.subscribe(event => {
 
     const Spells = { name: "mm:spell", type: "Enum" };
     registry.registerEnum("mm:spell", spellList)
-    const colours = ["default", "red", "orange", "yellow", "green", "lime", "cyan", "blue", "light_blue", "purple", "magenta", "pink", "white", "gray", "light_gray", "black", "brown"]
-    const Colours = { name: "mm:colour", type: "Enum" };
-    registry.registerEnum("mm:colour", colours)
     const Level = { name: "mm:level", type: "Integer" };
     const spellbook = {
         name: "mm:spellbook",
         description: "Creates a spell book.",
         cheatsRequired: true,
         permissionLevel: 1,
-        mandatoryParameters: [Colours, Level, Spells]
+        mandatoryParameters: [Spells],
+        optionalParameters: [Level]
     }
     registry.registerCommand(spellbook,
-        (source, colour, level, spell) => {
+        (source, spell, level) => {
             const sourceEntity = source.sourceEntity;
-            if (!colours.includes(colour)) {
-                sourceEntity.sendMessage("Invalid colour for spellbook")
-                return;
-            }
-            var itemId = ""
-            if (colour == undefined || colour == "default") {
-                itemId = "mm:spell_book"
-            } else {
-                itemId = "mm:" + colour + "_spell_book"
-            }
-            var book = new ItemStack(itemId, 1)
-            sourceEntity.sendMessage("Granted " + itemId)
 
             system.run(() => {
-                book = withBrLevel(book, { kind: "book", spell }, level)
+                const book = withBrLevel(new ItemStack("mm:spell_book", 1), { kind: "book", spell }, level ?? 1)
                 var held = sourceEntity.getComponent("equippable").getEquipment("Mainhand")
                 if (!held) {
                     sourceEntity.getComponent("equippable").setEquipment("Mainhand", book)

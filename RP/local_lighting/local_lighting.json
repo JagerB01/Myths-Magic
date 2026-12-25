@@ -89,22 +89,6 @@
             ],
             "light_type": "point_light"
         },
-        "mm:spellcrafter": {
-            "light_color": [
-                251,
-                18,
-                255
-            ],
-            "light_type": "point_light"
-        },
-        "mm:reforged_spellcrafter": {
-            "light_color": [
-                251,
-                18,
-                255
-            ],
-            "light_type": "point_light"
-        },
         "mm:sanctuary_vault": {
             "light_color": [
                 255,

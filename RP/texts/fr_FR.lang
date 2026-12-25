@@ -133,24 +133,41 @@ item.mm:siphoning_scroll=Siphoning Scroll I
 item.mm:creative_scroll=Parchemin créatif
 item.mm:mystery_scroll=Parchemin
 item.mm:spell_book=Grimoire de sortilèges
+item.mm:dash_spell_book=Book of Dash
+item.mm:launch_spell_book=Book of Launch
+item.mm:retrieval_spell_book=Book of Retrieval
+item.mm:supersonic_spell_book=Book of Supersonic
+item.mm:cloudsurf_spell_book=Book of Cloud Surf
+item.mm:hurricane_spell_book=Book of Hurricane
+item.mm:chilling_spell_book=Book of Chilling
+item.mm:snowflake_spell_book=Book of Snowflake
+item.mm:glaciate_spell_book=Book of Glaciate
+item.mm:snowball_spell_book=Book of Snowball
+item.mm:icicle_spell_book=Book of Icicle
+item.mm:burst_spell_book=Book of Burst
+item.mm:cauterise_spell_book=Book of Cauterise
+item.mm:overheat_spell_book=Book of Overheat
+item.mm:guardian_spell_book=Book of Guardian
+item.mm:cluster_spell_book=Book of Cluster
+item.mm:hellfire_spell_book=Book of Hellfire
+item.mm:bolt_spell_book=Book of Bolt
+item.mm:spark_spell_book=Book of Spark
+item.mm:overclock_spell_book=Book of Overclock
+item.mm:thunderbolt_spell_book=Book of Thunderbolt
+item.mm:terraform_spell_book=Book of Terraform
+item.mm:entangle_spell_book=Book of Entangle
+item.mm:roots_spell_book=Book of Roots
+item.mm:toxic_spell_book=Book of Toxic
+item.mm:quake_spell_book=Book of Quake
+item.mm:meteor_spell_book=Book of Meteor
+item.mm:swap_spell_book=Book of Swap
+item.mm:shadow_spell_book=Book of Shadow
+item.mm:purify_spell_book=Book of Purify
+item.mm:teleport_spell_book=Book of Teleport
+item.mm:siphoning_spell_book=Book of Siphoning
+item.mm:imprison_spell_book=Book of Imprison
 item.mm:staff=Staff
 
-item.mm:red_spell_book= Grimoire rouge
-item.mm:orange_spell_book=Grimoire orange
-item.mm:yellow_spell_book=Grimoire jaune
-item.mm:lime_spell_book=Grimoire vert clair
-item.mm:green_spell_book=Grimoire vert
-item.mm:cyan_spell_book=Grimoire cyan
-item.mm:blue_spell_book=Grimoire bleu
-item.mm:light_blue_spell_book=Grimoire bleu clair
-item.mm:purple_spell_book=Grimoire violet
-item.mm:magenta_spell_book=Grimoire magenta
-item.mm:pink_spell_book=Grimoire rose
-item.mm:white_spell_book=Grimoire blanc
-item.mm:gray_spell_book=Grimoire gris
-item.mm:light_gray_spell_book=Grimoire gris clair
-item.mm:black_spell_book=Grimoire noir
-item.mm:brown_spell_book=Grimoire marron
 
 item.mm:ancient_texts=Textes anciens
 
@@ -171,11 +188,6 @@ item.mm:thunder_mask=Masque de foudre
 tile.mm:orb_ponderer.name=Atelier des sortilèges
 entity.mm:orb_ponderer_orb.name=Pondering Orb
 item.mm:pondering_book=Pondering Book
-tile.mm:spellcrafter.name=Atelier des sortilèges (Worn)
-tile.mm:reforged_spellcrafter.name=Atelier de sortilèges reforgé
-tile.mm:spell_manager.name=Table de sortilèges
-tile.mm:scroll_crafter.name=Atelier de parchemins
-item.mm:spellcrafter_core=Noyau de sortilège
 item.mm:experience_orb=Experience Orb
 
 ## equipment
@@ -568,7 +580,7 @@ mm:itemGroup.name.staffDesigns=Staff Design Templates
 ## hints
 
 action.hint.exit.mm:stray_polar_bear=Accroupissez vous pour descendre
-action.interact.mage=Donnez un Cristal de Sparkling
+action.interact.mage=Offer Item
 action.interact.popsicle=Nourrir
 
 ##this is empty intentionally
@@ -700,46 +712,15 @@ orb_ponderer.draining.desc=Melee Attacks drain a bit of health from mobs
 orb_ponderer.toxicity=Toxicity
 orb_ponderer.toxicity.desc=Projectile Attacks poison mobs
 
-spellcrafter.scroll_dropped=Le parchemin sélectionnéa été lâché.
 spellcrafter.no_scrolls=Vous devez avoir un parchemin dans votre inventaire.
-spellcrafter.scroll_full_durability=Seuls les parchemins déjas utilisés peuvent être réparés.
-spellcrafter.out_of_power=Le Mage peut recharger l'atelier des sorts avec un cristal de sparkling.
 spellcrafter.held_item_invalid=Vous devez tenir un grimoire pour utiliser l'atelier.
 spellcrafter.no_held_item=Aucun objet n'est tenu.
-spellcrafter.cannot_duplicate=This spell cannot be applied more than once.
 
-reforged_spellcrafter.out_of_power=Utilisez un éclat de sparkling pour recharger l'atelier
 
-spell_manager.no_dyes=Vous ne tenez aucun colorant.
 spell_manager.no_templates=No applicable Smithing Templates are held.
-spell_manager.empty_scroll=Le parchemin sélectionné est vide.
-spell_manager.held_item_invalid=Vous devez tenir un grimoire ou un parchemin pour utiliser.
-spell_manager.no_held_item=Aucun obje n'est tenu.
-spell_manager.same_spell=Impossible de réorganiser 2 copies d'un même sortilège.
 
 
-scroll_crafter.held_item_invalid=Vous devez tenir un parchemin vide pour utiliser.
-scroll_crafter.no_held_item=Aucun item n'est tenu.
-scroll_crafter.no_recipes=Vous n'avez pas encore appris des recettes de sortilèges.
-scroll_crafter.insufficient_items=Vous n'avez pas assez de matériaux.
 
-spell_manager.black_dye=Noir
-spell_manager.light_gray_dye=Gris Clair
-spell_manager.gray_dye=Gris
-spell_manager.white_dye=Blanc
-spell_manager.red_dye=Rouge
-spell_manager.orange_dye=Orange
-spell_manager.yellow_dye=Jaune
-spell_manager.lime_dye=Vert Clair
-spell_manager.green_dye=Vert
-spell_manager.light_blue_dye=Bleu Clair
-spell_manager.cyan_dye=Cyan
-spell_manager.blue_dye=Bleu
-spell_manager.purple_dye=Violet
-spell_manager.magenta_dye=Magenta
-spell_manager.pink_dye=Rose
-spell_manager.brown_dye=Marron
-spell_manager.remove_dye=Enlever la teinture
 
 ancient_texts.all_known=Ces textes ne peuvent rien vous apprendre de plus.
 
@@ -786,9 +767,6 @@ tile.mm:thunder_mask.tooltip=+50% Electric Element Damage~LINEBREAK~+50% Air Ele
 tile.mm:ancient_texts.tooltip=Use for a blank Enchanted Scroll
 tile.mm:mystery_scroll.tooltip=Contains a Spell
 tile.mm:creative_scroll.tooltip=§uContains any Spell
-tile.mm:spellcrafter.tooltip=Limited Uses, Recharged by Mages
-tile.mm:scroll_crafter.tooltip=Replaced by the Rune Table
-tile.mm:spell_manager.tooltip=Replaced by the Spellcrafter
 tile.mm:orb_ponderer.tooltip=Add, Upgrade and Repair Spells
 tile.mm:pondering_book.tooltip=Apply Enchantments
 
@@ -891,7 +869,7 @@ death.mm.revoid=was destroyed by §c§k
 
 mm:tips.game.1=Be careful of suspicious looking chests.
 mm:tips.game.2=The number of unique Spellbooks is.. over 9000!
-mm:tips.game.3=The Reforged Spellcrafter can be recharged using hoppers.
+mm:tips.game.3=The Spellcrafter in a Sparkling Tower never runs out, but breaking it angers Mages.
 
 ##mm:tips.game.4=Beware the chest that speaks in hands...
 
@@ -920,8 +898,8 @@ mm:tips.game.24=Meteorite Armour lets you unleash powerful crash attacks.
 
 mm:tips.game.26=Craft a Longshot to travel in speed AND style.
 mm:tips.game.27=Magnetic Pistons can move any magnetic material like nothing.
-mm:tips.game.28=Spells in a Spellbook will gain EXP as you use them.
-mm:tips.game.29=Spells from a Staff are always cast at Level III.
+mm:tips.game.28=Spells can be upgraded at the Spellcrafter, even after they are on a Staff or in a Spell Book.
+mm:tips.game.29=Swing a Staff to cast its spell. Use a Spell Book or Scroll to cast from those.
 mm:tips.game.30=There are over 100 different apperances that a Staff can take.
 mm:tips.game.31=You don't want to be caught in the Twisted Woods after sundown.
 mm:tips.game.32=Sacred Statues can only be harmed with Pickaxes!
@@ -945,8 +923,6 @@ adv.mm:trinket_collector.title=Trinket Collector
 adv.mm:trinket_collector.desc=Acquire an Amulet Core
 adv.mm:study_well.title=Study Well!
 adv.mm:study_well.desc=Use the Ancient Texts
-adv.mm:makeshift_wizardry.title=Makeshift-Wizardry
-adv.mm:makeshift_wizardry.desc=Use a Sparkling Crystal to charge a Reforged Spellcrafter
 adv.mm:special_silverwear.title=Special Silverwear
 adv.mm:special_silverwear.desc=Create Azsilva armour to help regenerate your mana
 adv.mm:myths_and_magic.title=Myths & Magic
@@ -984,7 +960,7 @@ adv.mm:take_good_care.desc=Find, love and cherish a Pink PlushiePlushie
 adv.mm:you_shall_not_pass.title=You Shall Not Pass!
 adv.mm:you_shall_not_pass.desc=Use a Staff to cast some magic
 adv.mm:design_detail.title=Design Detail
-adv.mm:design_detail.desc=Use the Spell Manager to apply a Staff Design
+adv.mm:design_detail.desc=Use the Spellcrafter to apply a Staff Design
 adv.mm:pure_stardust.title=Pure Stardust
 adv.mm:pure_stardust.desc=Obtain a Meteor Ingot
 adv.mm:flash_fire.title=Flash Fire

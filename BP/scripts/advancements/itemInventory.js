@@ -30,7 +30,7 @@ world.afterEvents.playerInventoryItemChange.subscribe((e) => {
 const advancementData = [
     {
         id: "mm:just_getting_started",
-        items: ["black_spell_book", "gray_spell_book", "light_gray_spell_book", "white_spell_book", "brown_spell_book", "red_spell_book", "orange_spell_book", "yellow_spell_book", "lime_spell_book", "green_spell_book", "blue_spell_book", "cyan_spell_book", "light_blue_spell_book", "purple_spell_book", "magenta_spell_book", "pink_spell_book", "spell_book"]
+        items: ["spell_book", "dash_spell_book", "launch_spell_book", "retrieval_spell_book", "supersonic_spell_book", "cloudsurf_spell_book", "hurricane_spell_book", "chilling_spell_book", "snowflake_spell_book", "glaciate_spell_book", "snowball_spell_book", "icicle_spell_book", "burst_spell_book", "cauterise_spell_book", "overheat_spell_book", "guardian_spell_book", "cluster_spell_book", "hellfire_spell_book", "bolt_spell_book", "spark_spell_book", "overclock_spell_book", "thunderbolt_spell_book", "terraform_spell_book", "entangle_spell_book", "roots_spell_book", "toxic_spell_book", "quake_spell_book", "meteor_spell_book", "swap_spell_book", "shadow_spell_book", "purify_spell_book", "teleport_spell_book", "siphoning_spell_book", "imprison_spell_book"]
     },
     {
         id: "mm:stylish_spellcasting",

@@ -147,32 +147,7 @@
         {
           "type": "item",
           "name": "mm:spell_book",
-          "weight": 20
-        },
-        {
-          "type": "item",
-          "name": "mm:red_spell_book",
-          "weight": 2
-        },
-        {
-          "type": "item",
-          "name": "mm:blue_spell_book",
-          "weight": 2
-        },
-        {
-          "type": "item",
-          "name": "mm:brown_spell_book",
-          "weight": 2
-        },
-        {
-          "type": "item",
-          "name": "mm:white_spell_book",
-          "weight": 2
-        },
-        {
-          "type": "item",
-          "name": "mm:yellow_spell_book",
-          "weight": 2
+          "weight": 30
         },
         {
           "type": "item",

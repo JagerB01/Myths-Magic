@@ -192,6 +192,7 @@ test("book: permanent, costs mana and a rune, and holds only Dash", async () => 
     give(0, "mm:spell_book"); give(1, "mm:dash_scroll");
     await craft(b, "Add Spell", "Dash I", "Yes");
     assert.equal(hand().props["mm:spell_1"], "mm:dash");
+    assert.equal(hand().typeId, "mm:dash_spell_book");
     use();
     assert.equal(p.kicks.length, 0);
     assert.match(p.messages.at(-1), /Rune of Tides/);
@@ -202,7 +203,7 @@ test("book: permanent, costs mana and a rune, and holds only Dash", async () => 
     assert.equal(p.props["5fs:mana"], 9);
     forms.length = 0;
     await craft(b);
-    assert.deepEqual(forms[0].labels, ["Swap Spell", "Upgrade to II", "Remove Spell", "Spell Info", "Dye"]);
+    assert.deepEqual(forms[0].labels, ["Swap Spell", "Upgrade to II", "Remove Spell", "Spell Info"]);
 });
 
 test("a used scroll cannot make a staff", async () => {
@@ -349,19 +350,35 @@ test("swap, remove, spell info, and loot-only spells", async () => {
     assert.deepEqual([hand().typeId, hand().props["mm:spell"], hand().damage], ["mm:staff", undefined, 50]);
 });
 
-test("old blocks: charges still run out, the Spell Manager only does looks, the Scroll Crafter points to the Rune Table", async () => {
-    const old = block("mm:spellcrafter", 1);
-    give(0, "mm:staff"); give(1, "mm:dash_scroll");
-    await craft(old, "Add Spell", "Dash I", "Yes");
-    assert.equal(hand().typeId, "mm:staff_air");
-    assert.equal(old.power, 0);
-    forms.length = 0;
-    await craft(old);
-    assert.equal(forms.length, 0);
-    await craft(block("mm:spell_manager"));
-    assert.deepEqual(forms[0].labels, ["Spell Info", "Design"]);
-    await craft(block("mm:scroll_crafter"));
-    assert.match(p.messages.at(-1), /Rune Table/);
+test("books: each spell has its own item, and older or dyed books turn into it", async () => {
+    const b = block(), lang = readFileSync(new URL("../RP/texts/en_US.lang", import.meta.url), "utf8");
+    const icons = JSON.parse(readFileSync(new URL("../RP/textures/item_texture.json", import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "")).texture_data;
+    for (const id of Object.keys(brSpells)) {
+        const name = id.replace("mm:", "") + "_spell_book";
+        const item = JSON.parse(readFileSync(new URL(`../BP/items/spells/books/${name}.json`, import.meta.url), "utf8"))["minecraft:item"];
+        assert.equal(item.description.identifier, "mm:" + name);
+        assert.ok(item.components["minecraft:tags"].tags.includes("mm:spell_caster"));
+        const png = readFileSync(new URL(`../RP/${icons[item.components["minecraft:icon"]].textures}.png`, import.meta.url));
+        assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [16, 16]);
+        assert.match(lang, new RegExp(`^item\\.mm:${name}=Book of `, "m"));
+        give(0, "mm:" + name); // from the creative menu, so it has no data yet
+        p.container.setItem(0, p.container.getItem(0)); system.advance(5);
+        assert.deepEqual([hand().typeId, hand().props["mm:spell_1"], hand().props["mm:level_1"]], ["mm:" + name, id, 1]);
+    }
+    for (const old of ["mm:spell_book", "mm:red_spell_book"]) {
+        give(0, old);
+        Object.assign(p.slots[0], { nameTag: "Mine", props: { "mm:spell_1": "mm:burst", "mm:level_1": 2, "mm:br_lore": "mm:burst:2" } });
+        p.container.setItem(0, p.container.getItem(0)); system.advance(5);
+        assert.deepEqual([hand().typeId, hand().props["mm:level_1"], hand().nameTag], ["mm:burst_spell_book", 2, "Mine"]);
+    }
+    give(0, "mm:red_spell_book"); p.container.setItem(0, p.container.getItem(0)); system.advance(5);
+    assert.equal(hand().typeId, "mm:spell_book");
+    give(0, "mm:spell_book"); give(1, "mm:dash_scroll"); give(2, "mm:launch_scroll"); system.advance(5);
+    await craft(b, "Add Spell", "Dash I", "Yes");
+    await craft(b, "Swap Spell", "Launch I", "Yes");
+    assert.deepEqual([hand().typeId, hand().props["mm:spell_1"]], ["mm:launch_spell_book", "mm:launch"]);
+    await craft(b, "Remove Spell", "Remove");
+    assert.deepEqual([hand().typeId, hand().props["mm:spell_1"], hand().lore.length], ["mm:spell_book", undefined, 0]);
 });
 
 const amulet = name => ({ typeId: "mm:" + name, damage: 0, hasTag: t => t === "mm:amulet" || t === "mm:" + name,

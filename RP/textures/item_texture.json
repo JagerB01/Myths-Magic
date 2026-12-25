@@ -53,56 +53,107 @@
     "creative_scroll": {
       "textures": "textures/items/spells/creative_scroll"
     },
+    "dash_spell_book": {
+      "textures": "textures/items/spells/books/dash_spell_book"
+    },
+    "launch_spell_book": {
+      "textures": "textures/items/spells/books/launch_spell_book"
+    },
+    "retrieval_spell_book": {
+      "textures": "textures/items/spells/books/retrieval_spell_book"
+    },
+    "supersonic_spell_book": {
+      "textures": "textures/items/spells/books/supersonic_spell_book"
+    },
+    "cloudsurf_spell_book": {
+      "textures": "textures/items/spells/books/cloudsurf_spell_book"
+    },
+    "hurricane_spell_book": {
+      "textures": "textures/items/spells/books/hurricane_spell_book"
+    },
+    "chilling_spell_book": {
+      "textures": "textures/items/spells/books/chilling_spell_book"
+    },
+    "snowflake_spell_book": {
+      "textures": "textures/items/spells/books/snowflake_spell_book"
+    },
+    "glaciate_spell_book": {
+      "textures": "textures/items/spells/books/glaciate_spell_book"
+    },
+    "snowball_spell_book": {
+      "textures": "textures/items/spells/books/snowball_spell_book"
+    },
+    "icicle_spell_book": {
+      "textures": "textures/items/spells/books/icicle_spell_book"
+    },
+    "burst_spell_book": {
+      "textures": "textures/items/spells/books/burst_spell_book"
+    },
+    "cauterise_spell_book": {
+      "textures": "textures/items/spells/books/cauterise_spell_book"
+    },
+    "overheat_spell_book": {
+      "textures": "textures/items/spells/books/overheat_spell_book"
+    },
+    "guardian_spell_book": {
+      "textures": "textures/items/spells/books/guardian_spell_book"
+    },
+    "cluster_spell_book": {
+      "textures": "textures/items/spells/books/cluster_spell_book"
+    },
+    "hellfire_spell_book": {
+      "textures": "textures/items/spells/books/hellfire_spell_book"
+    },
+    "bolt_spell_book": {
+      "textures": "textures/items/spells/books/bolt_spell_book"
+    },
+    "spark_spell_book": {
+      "textures": "textures/items/spells/books/spark_spell_book"
+    },
+    "overclock_spell_book": {
+      "textures": "textures/items/spells/books/overclock_spell_book"
+    },
+    "thunderbolt_spell_book": {
+      "textures": "textures/items/spells/books/thunderbolt_spell_book"
+    },
+    "terraform_spell_book": {
+      "textures": "textures/items/spells/books/terraform_spell_book"
+    },
+    "entangle_spell_book": {
+      "textures": "textures/items/spells/books/entangle_spell_book"
+    },
+    "roots_spell_book": {
+      "textures": "textures/items/spells/books/roots_spell_book"
+    },
+    "toxic_spell_book": {
+      "textures": "textures/items/spells/books/toxic_spell_book"
+    },
+    "quake_spell_book": {
+      "textures": "textures/items/spells/books/quake_spell_book"
+    },
+    "meteor_spell_book": {
+      "textures": "textures/items/spells/books/meteor_spell_book"
+    },
+    "swap_spell_book": {
+      "textures": "textures/items/spells/books/swap_spell_book"
+    },
+    "shadow_spell_book": {
+      "textures": "textures/items/spells/books/shadow_spell_book"
+    },
+    "purify_spell_book": {
+      "textures": "textures/items/spells/books/purify_spell_book"
+    },
+    "teleport_spell_book": {
+      "textures": "textures/items/spells/books/teleport_spell_book"
+    },
+    "siphoning_spell_book": {
+      "textures": "textures/items/spells/books/siphoning_spell_book"
+    },
+    "imprison_spell_book": {
+      "textures": "textures/items/spells/books/imprison_spell_book"
+    },
     "magic_book": {
       "textures": "textures/items/magic_book"
-    },
-    "red_spell_book": {
-      "textures": "textures/items/dyed/magic_book_red"
-    },
-    "orange_spell_book": {
-      "textures": "textures/items/dyed/magic_book_orange"
-    },
-    "yellow_spell_book": {
-      "textures": "textures/items/dyed/magic_book_yellow"
-    },
-    "green_spell_book": {
-      "textures": "textures/items/dyed/magic_book_green"
-    },
-    "lime_spell_book": {
-      "textures": "textures/items/dyed/magic_book_lime"
-    },
-    "cyan_spell_book": {
-      "textures": "textures/items/dyed/magic_book_cyan"
-    },
-    "blue_spell_book": {
-      "textures": "textures/items/dyed/magic_book_blue"
-    },
-    "light_blue_spell_book": {
-      "textures": "textures/items/dyed/magic_book_light_blue"
-    },
-    "purple_spell_book": {
-      "textures": "textures/items/dyed/magic_book_purple"
-    },
-    "magenta_spell_book": {
-      "textures": "textures/items/dyed/magic_book_magenta"
-    },
-    "pink_spell_book": {
-      "textures": "textures/items/dyed/magic_book_pink"
-    },
-    "white_spell_book": {
-      "textures": "textures/items/dyed/magic_book_white"
-    },
-    "gray_spell_book": {
-      "textures": "textures/items/dyed/magic_book_gray"
-    },
-    "light_gray_spell_book": {
-      "textures": "textures/items/dyed/magic_book_light_gray"
-    },
-    "black_spell_book": {
-      "textures": "textures/items/dyed/magic_book_black"
-    },
-    "brown_spell_book": {
-      "textures": "textures/items/dyed/magic_book_brown"
     },
     "cursed_mask": {
       "textures": "textures/items/cursed_mask"
@@ -241,9 +292,6 @@
     },
     "amulet_core": {
       "textures": "textures/items/amulet_core"
-    },
-    "spellcrafter_core": {
-      "textures": "textures/items/spellcrafter_core"
     },
     "azsilva_carrot": {
       "textures": "textures/items/carrot_azsilva"

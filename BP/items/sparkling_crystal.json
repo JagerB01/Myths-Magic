@@ -8,12 +8,7 @@
             }
         },
         "components": {
-            "minecraft:icon": "sparkling_crystal",
-            "minecraft:tags": {
-                "tags": [
-                    "mm:can_recharge_reforged_spellcrafter"
-                ]
-            }
+            "minecraft:icon": "sparkling_crystal"
         }
     }
 }

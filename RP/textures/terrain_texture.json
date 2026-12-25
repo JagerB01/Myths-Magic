@@ -115,48 +115,6 @@
 		"blaze_soul": {
 			"textures": "textures/items/blaze_soul"
 		},
-		"spellcrafter_bottom": {
-			"textures": "textures/blocks/spellcrafter/spellcrafter_bottom"
-		},
-		"spellcrafter_side": {
-			"textures": "textures/blocks/spellcrafter/spellcrafter_side"
-		},
-		"spellcrafter_crystal": {
-			"textures": "textures/blocks/spellcrafter/spellcrafter_crystal"
-		},
-		"spellcrafter_top_0": {
-			"textures": "textures/blocks/spellcrafter/spellcrafter_top_0"
-		},
-		"spellcrafter_top_1": {
-			"textures": "textures/blocks/spellcrafter/spellcrafter_top_1"
-		},
-		"spellcrafter_top_2": {
-			"textures": "textures/blocks/spellcrafter/spellcrafter_top_2"
-		},
-		"spellcrafter_top_3": {
-			"textures": "textures/blocks/spellcrafter/spellcrafter_top_3"
-		},
-		"spellcrafter_top_4": {
-			"textures": "textures/blocks/spellcrafter/spellcrafter_top_4"
-		},
-		"reforged_spellcrafter_bottom": {
-			"textures": "textures/blocks/spellcrafter/reforged_spellcrafter_bottom"
-		},
-		"reforged_spellcrafter_side": {
-			"textures": "textures/blocks/spellcrafter/reforged_spellcrafter_side"
-		},
-		"reforged_spellcrafter_top": {
-			"textures": "textures/blocks/spellcrafter/reforged_spellcrafter_top"
-		},
-		"reforged_spellcrafter_top_off": {
-			"textures": "textures/blocks/spellcrafter/reforged_spellcrafter_top_off"
-		},
-		"spell_manager": {
-			"textures": "textures/blocks/spell_manager"
-		},
-		"scroll_crafter": {
-			"textures": "textures/blocks/scroll_crafter"
-		},
 		"arcane_deepslate": {
 			"textures": "textures/blocks/arcane_deepslate"
 		},
