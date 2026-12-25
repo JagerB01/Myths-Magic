@@ -92,6 +92,14 @@ export function brManaCost(id, level) {
     return brSpells[id].mana[brLevel(level, id) - 1];
 }
 
+// Item name colours: white, green, blue, purple and gold by scroll tier, one step per level.
+// Loot-only spells start at purple, and red is theirs alone.
+const nameColours = ["§f", "§a", "§9", "§u", "§6", "§c"];
+export function nameColour(id, level) {
+    const tier = brSpells[id].tier;
+    return nameColours[(tier ? Object.keys(tierNames).indexOf(tier) : 3) + brLevel(level, id) - 1];
+}
+
 // Loot-only spells cannot be upgraded, so their level is decided when the scroll is opened.
 export function foundLevel(id) {
     if (brSpells[id]?.tier) return 1;

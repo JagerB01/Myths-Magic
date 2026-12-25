@@ -2,7 +2,7 @@
 import { ItemStack, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { getLore, levelText, updateLore } from "./main.js";
-import { convertStaff, nameStaff, removeMending } from "./staffItems.js";
+import { convertStaff, nameCaster, removeMending } from "./staffItems.js";
 import { spellInfoMenu, designStaffMenu } from "./spellManager.js";
 import { brSpells, brSpellOn, brLore, brLevel, bookSpells, countItem, takeItem, fullScrolls, craftedScrolls, makeScroll } from "./brMagic.js";
 
@@ -29,6 +29,7 @@ function convertBook(item, spell, level) {
     }
     book.setDynamicProperty("mm:br_lore", spell && `${spell}:${level}`);
     updateLore(book);
+    nameCaster(book);
     return book;
 }
 
@@ -239,12 +240,13 @@ export function openWorkbench(player, block) {
     itemMenu(player, { block, typeId: block.typeId }, item);
 }
 
-// Applies the staff rules to a staff that was made or enchanted elsewhere. Returns true if it changed.
-function tidyStaff(player, item) {
-    if (!item.hasTag("mm:staff")) return false;
+// Applies the name and staff rules to an item that was made or enchanted elsewhere. Returns true if it changed.
+function tidyCaster(player, item) {
+    if (item.typeId === "mm:scroll") return false;
+    if (!item.hasTag("mm:staff")) return nameCaster(item);
     const mended = removeMending(item);
     if (mended) player.sendMessage("§7§oMending does not work on staffs.");
-    return nameStaff(item) || mended;
+    return nameCaster(item) || mended;
 }
 
 function refresh(player, container, slot) {
@@ -252,7 +254,7 @@ function refresh(player, container, slot) {
     if (!item) return;
     const updated = modernise(player, item);
     if (updated) item = updated.item;
-    const tidied = tidyStaff(player, item);
+    const tidied = tidyCaster(player, item);
     if (!updated && !tidied) return;
     container.setItem(slot, item);
     updated?.giveExtra();

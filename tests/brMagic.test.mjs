@@ -364,6 +364,7 @@ test("books: each spell has its own item, and older or dyed books turn into it",
         give(0, "mm:" + name); // from the creative menu, so it has no data yet
         p.container.setItem(0, p.container.getItem(0)); system.advance(5);
         assert.deepEqual([hand().typeId, hand().props["mm:spell_1"], hand().props["mm:level_1"]], ["mm:" + name, id, 1]);
+        assert.equal(hand().nameTag.replace(/§./g, ""), lang.match(new RegExp(`^item\\.mm:${name}=(.*?)\r?$`, "m"))[1]);
     }
     for (const old of ["mm:spell_book", "mm:red_spell_book"]) {
         give(0, old);
@@ -455,16 +456,33 @@ test("Snowflake drains BR mana by level and stops at zero", () => {
 });
 
 test("staffs are named for their spell, keep a chosen name, and lose Mending", async () => {
-    const { convertStaff, nameStaff, removeMending } = await import(root + "magicSystem/staffItems.js");
+    const { convertStaff, nameCaster, removeMending } = await import(root + "magicSystem/staffItems.js");
     const staff = convertStaff(new ItemStack("mm:staff"), "mm:dash", undefined, 1);
-    assert.equal(staff.nameTag, "§r§eStaff of Dash");
-    assert.equal(convertStaff(staff, "mm:burst", undefined, 1).nameTag, "§r§eStaff of Burst");
+    assert.equal(staff.nameTag, "§r§fStaff of Dash");
+    assert.equal(convertStaff(staff, "mm:burst", undefined, 1).nameTag, "§r§fStaff of Burst");
     assert.equal(convertStaff(staff, undefined).nameTag, undefined);
+    staff.nameTag = "§r§eStaff of Dash"; staff.props["mm:auto_name"] = staff.nameTag; // named by an older version
+    assert.equal(nameCaster(staff), true);
+    assert.equal(staff.nameTag, "§r§fStaff of Dash");
     staff.nameTag = "Old Faithful";
-    assert.equal(nameStaff(staff), false);
+    assert.equal(nameCaster(staff), false);
     assert.equal(convertStaff(staff, "mm:burst", undefined, 1).nameTag, "Old Faithful");
     staff.ench = [{ type: { id: "mending" }, level: 1 }, { type: { id: "unbreaking" }, level: 3 }];
     assert.equal(removeMending(staff), true);
     assert.deepEqual(staff.ench.map(e => e.type.id), ["unbreaking"]);
     assert.equal(removeMending(staff), false);
+});
+
+test("names are coloured by scroll tier, one step per level", async () => {
+    const { nameColour } = await import(root + "magicSystem/brMagic.js");
+    const colours = id => brSpells[id].mana.map((_, i) => nameColour(id, i + 1)).join("");
+    const want = { basic: "§f§a§9", enchanted: "§a§9§u", greater: "§9§u§6", ancient: "§u§6", undefined: "§u§6§c" };
+    for (const id of Object.keys(brSpells)) assert.equal(colours(id), want[brSpells[id].tier], id);
+    p = player(50);
+    give(0, "mm:hellfire_spell_book");
+    Object.assign(p.slots[0], { nameTag: undefined, props: { "mm:spell_1": "mm:hellfire", "mm:level_1": 3 } });
+    p.container.setItem(0, p.container.getItem(0)); system.advance(5);
+    assert.equal(hand().nameTag, "§r§cBook of Hellfire");
+    await craft(block(), "Remove Spell", "Remove");
+    assert.deepEqual([hand().typeId, hand().nameTag], ["mm:spell_book", undefined]);
 });

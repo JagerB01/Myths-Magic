@@ -1,7 +1,7 @@
 // Turns a staff into the item for its spell and design, keeping its data, enchantments and wear.
 import { ItemStack } from "@minecraft/server";
 import { getElement, getLore } from "./main.js";
-import { isBrSpell, brLevel, brLore } from "./brMagic.js";
+import { isBrSpell, brLevel, brLore, brSpellOn, nameColour } from "./brMagic.js";
 
 export const staffDesigns = [
     "magistrate",
@@ -20,12 +20,13 @@ export const staffDesigns = [
     "twisted"
 ]
 
-// "Staff of X". A name the player chose in an anvil is left alone. Returns true if the item changed.
-export function nameStaff(item) {
+// "Staff of X" or "Book of X", coloured by level. A name the player chose in an anvil is left alone.
+// Returns true if the item changed.
+export function nameCaster(item) {
     const given = item.getDynamicProperty("mm:auto_name")
     if (item.nameTag && item.nameTag !== given) return false
-    const spell = item.getDynamicProperty("mm:spell")
-    const name = spell ? `§r§eStaff of ${getLore(spell)}` : undefined
+    const held = brSpellOn(item)
+    const name = held ? `§r${nameColour(held.spell, held.level)}${held.kind === "book" ? "Book" : "Staff"} of ${getLore(held.spell)}` : undefined
     if (item.nameTag === name) return false
     item.nameTag = name
     item.setDynamicProperty("mm:auto_name", name)
@@ -89,7 +90,7 @@ export function convertStaff(item, spell, newTrim, level) {
     newItem.getComponent("durability").damage = item.getComponent("durability").damage
     if (item.nameTag) newItem.nameTag = item.nameTag
 
-    nameStaff(newItem)
+    nameCaster(newItem)
     removeMending(newItem)
 
     newItem.lockMode = item.lockMode
