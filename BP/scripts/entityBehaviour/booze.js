@@ -6,6 +6,7 @@ import {
 } from "@minecraft/server";
 
 import { getAllCustomEffects, addCustomEffect } from "customEffects/main.js"
+import { reportSkill } from "skillReport.js"
 
 function clampValue(value, min, max) {
     var newVal = value
@@ -129,6 +130,7 @@ world.afterEvents.playerInteractWithEntity.subscribe((e) => {
                 target.dimension.playSound("mob.booze.bottled", target.location)
 
                 target.triggerEvent("mm:become_tired")
+                reportSkill(player, "booze_bottle", newPotion.typeId)
 
 
             } else {

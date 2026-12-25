@@ -2,6 +2,7 @@
 import { ItemStack, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { getLore, levelText, updateLore } from "./main.js";
+import { reportSkill } from "../skillReport.js";
 import { convertStaff, nameCaster, removeMending } from "./staffItems.js";
 import { spellInfoMenu, designStaffMenu } from "./spellManager.js";
 import { brSpells, brSpellOn, brLore, brLevel, bookSpells, countItem, takeItem, fullScrolls, craftedScrolls, makeScroll } from "./brMagic.js";
@@ -159,6 +160,7 @@ function upgradeMenu(player, bench, item, held) {
             for (const n of needs) takeItem(player, n.id, n.count);
         }
         finishWork(player, bench, withBrLevel(now, held, next));
+        reportSkill(player, "spell_upgrade", data.upgrade[next].id);
     });
 }
 
@@ -268,7 +270,10 @@ world.afterEvents.playerInventoryItemChange.subscribe(({ itemStack, player, slot
     const container = player.getComponent("minecraft:inventory")?.container;
     const item = container?.getItem(slot);
     if (item?.typeId !== itemStack.typeId) return;
-    if (crafted) return container.setItem(slot, makeScroll(crafted));
+    if (crafted) {
+        container.setItem(slot, makeScroll(crafted));
+        return reportSkill(player, "scroll_craft", `5fs_br:${brSpells[crafted].tier}_scroll`);
+    }
     refresh(player, container, slot);
 });
 

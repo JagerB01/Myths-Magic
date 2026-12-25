@@ -18,7 +18,7 @@ export const world = { beforeEvents: events(), afterEvents: events(), players: [
   getPlayers: () => world.players, getAllPlayers: () => world.players, gameRules: {},
   scoreboard: { getObjective: id => boards.get(id), addObjective: id => (boards.set(id, new Board()), boards.get(id)), clear: () => boards.clear() } };
 let next = 1; const jobs = new Map();
-export const system = { currentTick: 0, beforeEvents: events(), afterEvents: events(), sendScriptEvent() {},
+export const system = { currentTick: 0, beforeEvents: events(), afterEvents: events(), sent: [], sendScriptEvent(id, m) { if (id === "mm:skill_action") this.sent.push(JSON.parse(m)); },
   run: f => system.runTimeout(f, 1),
   runTimeout(f, d = 1) { jobs.set(next, { f, at: system.currentTick + Math.max(1, d) }); return next++; },
   runInterval(f, d = 1) { jobs.set(next, { f, at: system.currentTick + d, every: d }); return next++; },
@@ -333,6 +333,36 @@ test("every craftable spell upgrades to its last level with the right scrolls an
         await craft(block());
         assert.deepEqual(forms[0].labels, ["Spell Info"]);
     }
+});
+
+test("scroll crafting, upgrades and Booze bottles are reported once to MineScape", async () => {
+    const sent = () => system.sent.splice(0).map(m => { assert.equal(m.playerId, p.id); return [m.action, m.id]; });
+    for (const [item, id] of Object.entries(craftedScrolls)) {
+        p = player(); sent();
+        give(0, item); system.advance(5);
+        assert.deepEqual(sent(), [["scroll_craft", `5fs_br:${brSpells[id].tier}_scroll`]]);
+        p.container.setItem(5, p.container.getItem(0)); p.container.setItem(0); system.advance(5);
+        assert.deepEqual(sent(), [], "moving a scroll");
+        p.container.setItem(0, p.container.getItem(5)); p.container.setItem(5); system.advance(5);
+        await craft(block(), "Upgrade to II", "Upgrade");
+        assert.deepEqual(sent(), [], "no materials");
+        give(1, brSpells[id].upgrade[2].id);
+        brSpells[id].runes.forEach((r, i) => give(2 + i, r.id));
+        await craft(block(), "Upgrade to II", "Upgrade");
+        assert.deepEqual(sent(), [["spell_upgrade", brSpells[id].upgrade[2].id]]);
+    }
+    p = player(); p.mode = "Creative"; sent();
+    give(0, "mm:dash_scroll"); await craft(block(), "Upgrade to II", "Upgrade");
+    assert.deepEqual(sent(), []);
+
+    p = player();
+    const props = { "mm:mood": 4, "mm:potion": "haste" };
+    const booze = { typeId: "mm:booze", location: p.location, dimension: p.dimension, getProperty: k => props[k], setProperty: (k, v) => { props[k] = v; }, setDynamicProperty() { }, triggerEvent() { } };
+    const bottle = () => { give(0, "mm:amethyst_bottle"); world.afterEvents.playerInteractWithEntity.emit({ player: p, target: booze, beforeItemStack: p.container.getItem(0), itemStack: p.container.getItem(0) }); system.advance(3); };
+    bottle();
+    assert.deepEqual(sent(), [["booze_bottle", "mm:booze_potion_haste"]]);
+    bottle();
+    assert.deepEqual(sent(), [], "nothing brewed");
 });
 
 test("swap, remove, spell info, and loot-only spells", async () => {
