@@ -225,10 +225,10 @@ item.mm:bound_demon_helmet=§vDemon Helmet§r
 
 item.mm:arcane_heart=Arcane Heart
 item.mm:awakening_template=Awakening Template
-item.mm:awakened_azsilva_helmet=Awakened Azsilva Helmet
-item.mm:awakened_azsilva_chestplate=Awakened Azsilva Chestplate
-item.mm:awakened_azsilva_leggings=Awakened Azsilva Leggings
-item.mm:awakened_azsilva_boots=Awakened Azsilva Boots
+item.mm:awakened_azsilva_helmet=Aetherium Helmet
+item.mm:awakened_azsilva_chestplate=Aetherium Chestplate
+item.mm:awakened_azsilva_leggings=Aetherium Leggings
+item.mm:awakened_azsilva_boots=Aetherium Boots
 tile.mm:awakened_azsilva_helmet.tooltip=+25% Mana Regeneration, +5% Maximum Arcane Ward
 tile.mm:awakened_azsilva_chestplate.tooltip=+25% Mana Regeneration, +5% Maximum Arcane Ward
 tile.mm:awakened_azsilva_leggings.tooltip=+25% Mana Regeneration, +5% Maximum Arcane Ward
@@ -249,22 +249,17 @@ item.mm:icarus_boots=Icarus Boots
 item.mm:warp_key=Warp Key
 item.mm:altered_key=Altered Key
 
-item.mm:meteor_boots=Meteor Boots
-item.mm:meteor_chestplate=Meteor Chestplate
-item.mm:meteor_leggings=Meteor Leggings
-item.mm:meteor_helmet=Meteor Helmet
 
 ## materials
 
-tile.mm:fallen_meteor.name=Fallen Meteorite
-item.mm:raw_meteor_fragment=Raw Meteor Fragment
-item.mm:meteor_ingot=Meteor Ingot
-item.mm:meteor_nugget=Meteor Nugget
+item.mm:raw_meteor_fragment=Raw Starmetal Fragment
+item.mm:meteor_ingot=Starmetal Ingot
+item.mm:meteor_nugget=Starmetal Nugget
 
-item.mm:meteor_torch=Meteor Torch
-item.mm:meteor_lantern=Meteor Lantern
-tile.mm:meteor_torch.name=Meteor Torch
-tile.mm:meteor_lantern.name=Meteor Lantern
+item.mm:meteor_torch=Starmetal Torch
+item.mm:meteor_lantern=Starmetal Lantern
+tile.mm:meteor_torch.name=Starmetal Torch
+tile.mm:meteor_lantern.name=Starmetal Lantern
 
 tile.mm:permafrost_crystal_block.name=Permafrost Crystal Block
 tile.mm:permafrost_icicle.name=Permafrost Icicle
@@ -497,8 +492,8 @@ item.mm:sparkling_brazier=Sparkling Brazier
 tile.mm:sparkling_brazier.name=Sparkling Brazier
 item.mm:unobtanium_brazier=Unobtanium Brazier
 tile.mm:unobtanium_brazier.name=Unobtanium Brazier
-item.mm:meteor_brazier=Meteor Brazier
-tile.mm:meteor_brazier.name=Meteor Brazier
+item.mm:meteor_brazier=Starmetal Brazier
+tile.mm:meteor_brazier.name=Starmetal Brazier
 
 ##sherds
 
@@ -834,10 +829,6 @@ tile.mm:azsilva_helmet.tooltip=+25% Mana Regeneration
 tile.mm:azsilva_chestplate.tooltip=+25% Mana Regeneration
 tile.mm:azsilva_leggings.tooltip=+25% Mana Regeneration
 tile.mm:azsilva_boots.tooltip=+25% Mana Regeneration
-tile.mm:meteor_helmet.tooltip=Meteor Damage when falling §8(Full Set)
-tile.mm:meteor_chestplate.tooltip=Meteor Damage when falling §8(Full Set)
-tile.mm:meteor_leggings.tooltip=Meteor Damage when falling §8(Full Set)
-tile.mm:meteor_boots.tooltip=Meteor Damage when falling §8(Full Set)
 tile.mm:demon_helmet.tooltip=Only powerful with a full set
 tile.mm:demon_chestplate.tooltip=Only powerful with a full set
 tile.mm:demon_leggings.tooltip=Only powerful with a full set
@@ -942,7 +933,6 @@ mm:tips.game.20=Mymiks and Dyzgises can pilfer items out of your inventory.
 mm:tips.game.21=There is a hidden room in the Sanctuary somewhere.. Can you find it?
 mm:tips.game.22=Demon armour is extremely powerful, but comes at a price.
 mm:tips.game.23=Armour crafted from Azsilva will restore mana when equipped.
-mm:tips.game.24=Meteorite Armour lets you unleash powerful crash attacks.
 ##mm:tips.game.25=Azsilva Weaponary is especially useful against Lycans.
 mm:tips.game.26=Craft a Longshot to travel in speed AND style.
 mm:tips.game.27=Magnetic Pistons can move any magnetic material like nothing.
@@ -1011,15 +1001,13 @@ adv.mm:you_shall_not_pass.desc=Use a Staff to cast some magic
 adv.mm:design_detail.title=Design Detail
 adv.mm:design_detail.desc=Use the Spellcrafter to apply a Staff Design
 adv.mm:pure_stardust.title=Pure Stardust
-adv.mm:pure_stardust.desc=Obtain a Meteor Ingot
+adv.mm:pure_stardust.desc=Obtain a Starmetal Ingot
 adv.mm:flash_fire.title=Flash Fire
 adv.mm:flash_fire.desc=Find and Defeat the Guardian Myth
 adv.mm:thwip.title=Thwip!
 adv.mm:thwip.desc=Fire an arrow from a Longshot and go flying!
 adv.mm:prismatic.title=Prismatic
 adv.mm:prismatic.desc=Use a Raymaker and Azsilva Mirror to bounce light between two points
-adv.mm:terminal_velocity.title=Terminal Velocity
-adv.mm:terminal_velocity.desc=Fall over 100 blocks using the Meteor Armour's Fall Attack
 adv.mm:repeated_history.title=Repeated History
 adv.mm:repeated_history.desc=Hit a Sniffer using a Meteor.. and maybe apologise after
 adv.mm:instant_transmission.title=Instant Transmission

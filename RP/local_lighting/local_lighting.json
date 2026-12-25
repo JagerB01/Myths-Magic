@@ -202,14 +202,6 @@
             ],
             "light_type": "point_light"
         },
-        "mm:fallen_meteor": {
-            "light_color": [
-                53,
-                175,
-                200
-            ],
-            "light_type": "point_light"
-        },
         "mm:meteor_torch": {
             "light_color": [
                 126,

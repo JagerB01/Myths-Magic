@@ -2097,32 +2097,6 @@
       ],
       "max_distance": 64
     },
-    "item.meteor_armour.fall": {
-      "__use_legacy_max_distance": "true",
-      "category": "player",
-      "max_distance": 16.0,
-      "min_distance": null,
-      "sounds": [
-        "sounds/environment/meteor_woosh_0",
-        "sounds/environment/meteor_woosh_1",
-        "sounds/environment/meteor_woosh_2"
-      ],
-      "subtitle": "Player Falls with Meteor Armour"
-    },
-    "item.meteor_armour.explode": {
-      "__use_legacy_max_distance": "true",
-      "category": "player",
-      "max_distance": 16,
-      "min_distance": null,
-      "sounds": [
-        {
-          "load_on_low_memory": true,
-          "name": "sounds/environment/meteor_impact_0"
-        },
-        "sounds/environment/meteor_impact_1"
-      ],
-      "subtitle": "Player Lands with Meteor Armour"
-    },
     "spell.cloudsurf.cast": {
       "category": "player",
       "sounds": [

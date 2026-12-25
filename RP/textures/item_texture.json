@@ -930,18 +930,6 @@
     "meteor_nugget": {
       "textures": "textures/items/meteor_nugget"
     },
-    "meteor_helmet": {
-      "textures": "textures/items/armour/meteor_helmet"
-    },
-    "meteor_chestplate": {
-      "textures": "textures/items/armour/meteor_chestplate"
-    },
-    "meteor_leggings": {
-      "textures": "textures/items/armour/meteor_leggings"
-    },
-    "meteor_boots": {
-      "textures": "textures/items/armour/meteor_boots"
-    },
     "resonance_amulet": {
       "textures": "textures/items/resonance_amulet"
     },

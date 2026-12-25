@@ -476,18 +476,6 @@
 		"spirit_lantern_charging": {
 			"textures": "textures/blocks/spirit_lantern_charging"
 		},
-		"meteor_state_0": {
-			"textures": "textures/blocks/meteor/fallen_meteor_0"
-		},
-		"meteor_state_1": {
-			"textures": "textures/blocks/meteor/fallen_meteor_1"
-		},
-		"meteor_state_2": {
-			"textures": "textures/blocks/meteor/fallen_meteor_2"
-		},
-		"meteor_state_3": {
-			"textures": "textures/blocks/meteor/fallen_meteor_3"
-		},
 		"meteor_brazier": {
 			"textures": "textures/blocks/brazier/meteor_brazier"
 		},

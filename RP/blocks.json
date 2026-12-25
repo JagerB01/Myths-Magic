@@ -452,9 +452,6 @@
     "mm:glowstone_spike": {
         "sound": "glass"
     },
-    "mm:fallen_meteor": {
-        "sound": "lodestone"
-    },
     "mm:meteor_torch": {
         "sound": "wood"
     },
