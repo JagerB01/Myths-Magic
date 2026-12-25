@@ -1,0 +1,33 @@
+{
+    "format_version": "1.20.80",
+    "minecraft:recipe_shaped": {
+        "description": {
+            "identifier": "mm:rune_table_retrieval"
+        },
+        "tags": [
+            "runetable"
+        ],
+        "key": {
+            "A": {
+                "item": "5fs_br:rune_of_tides"
+            },
+            "B": {
+                "item": "5fs_br:enchanted_scroll"
+            },
+            "C": {
+                "item": "5fs_br:rune_of_souls"
+            }
+        },
+        "pattern": [
+            "   ",
+            "ABC",
+            "   "
+        ],
+        "result": {
+            "item": "mm:retrieval_scroll"
+        },
+        "unlock": {
+            "context": "AlwaysUnlocked"
+        }
+    }
+}

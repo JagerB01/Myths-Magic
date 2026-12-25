@@ -12,6 +12,7 @@ const events = () => new Proxy({}, { get: (t, k) => t[k] ??= deep() });
 const boards = new Map();
 class Board { scores = new Map();
   hasParticipant(p) { return this.scores.has(p?.id); } getScore(p) { return this.scores.get(p.id); }
+  addScore(p, v) { this.setScore(p, (this.getScore(p) ?? 0) + v); }
   setScore(p, v) { if (!Number.isInteger(v)) throw Error("not an integer"); this.scores.set(p.id, v); } }
 export const world = { beforeEvents: events(), afterEvents: events(), players: [],
   getPlayers: () => world.players, getAllPlayers: () => world.players, gameRules: {},
@@ -21,7 +22,7 @@ export const system = { currentTick: 0, beforeEvents: events(), afterEvents: eve
   run: f => system.runTimeout(f, 1),
   runTimeout(f, d = 1) { jobs.set(next, { f, at: system.currentTick + Math.max(1, d) }); return next++; },
   runInterval(f, d = 1) { jobs.set(next, { f, at: system.currentTick + d, every: d }); return next++; },
-  clearRun: id => jobs.delete(id), clearAll: () => jobs.clear(),
+  clearRun: id => jobs.delete(id), clearAll: () => jobs.clear(), pending: () => [...jobs.values()],
   advance(n) { while (n--) { system.currentTick++;
     for (const [id, j] of [...jobs]) if (jobs.has(id) && j.at <= system.currentTick) {
       if (j.every) j.at += j.every; else jobs.delete(id); j.f(); } } } };
@@ -57,8 +58,9 @@ registerHooks({ resolve(name, context, next) {
 const { world, system, ItemStack } = await import("@minecraft/server");
 const { forms, answers } = await import("@minecraft/server-ui");
 await import(root + "main.js"); // the whole pack must load in its real order
+const packTimers = system.pending();
 system.clearAll(); // other systems' timers are not under test
-const { brMana } = await import(root + "magicSystem/brMagic.js");
+const { brMana, brSpells, craftedScrolls, makeScroll } = await import(root + "magicSystem/brMagic.js");
 const parts = {}, blocks = {};
 system.beforeEvents.startup.emit({
     itemComponentRegistry: { registerCustomComponent: (n, c) => { parts[n] = c; } },
@@ -76,7 +78,7 @@ if (process.env.BR_SCRIPT) {
         const get = id => world.scoreboard.getObjective(id) ?? world.scoreboard.addObjective(id);
         for (const p of world.players) {
             const spend = get("5fs_br.spend"), used = spend.hasParticipant(p) ? spend.getScore(p) : 0;
-            p.props["5fs:mana"] = Math.max(0, p.props["5fs:mana"] - used / 100);
+            p.props["5fs:mana"] = Math.min(Math.max(p.props["5fs:maxMana"], p.props["5fs:mana"]), Math.max(0, p.props["5fs:mana"] - used / 100));
             spend.setScore(p, 0);
             get("5fs_br.mana").setScore(p, Math.floor(p.props["5fs:mana"] * 100 + 1e-6));
         }
@@ -88,7 +90,7 @@ function player(mana = 15) {
     const slots = Array(36).fill(undefined), tags = new Set(["mm:been_loaded"]);
     const self = {
         id: "p" + ++count, typeId: "minecraft:player", nameTag: "P", isValid: true, selectedSlotIndex: 0, health: 20, mode: "Survival",
-        props: { "5fs:mana": mana, "5fs:maxMana": 15, "mm:mana": 20, "mm:max_mana": 20 }, kicks: [], messages: [], slots, tags, location: { x: 0, y: 0, z: 0 },
+        props: { "5fs:mana": mana, "5fs:maxMana": 100 }, worn: {}, kicks: [], messages: [], slots, tags, location: { x: 0, y: 0, z: 0 },
         scoreboardIdentity: undefined, dimension: { playSound() { }, spawnParticle() { }, spawnItem() { }, id: "o" },
         hasTag: t => tags.has(t), addTag: t => tags.add(t), removeTag: t => tags.delete(t), getTags: () => [...tags],
         getDynamicProperty: k => self.props[k], setDynamicProperty: (k, v) => { self.props[k] = v; },
@@ -98,10 +100,10 @@ function player(mana = 15) {
         getComponent(n) {
             n = n.replace("minecraft:", "");
             if (n === "inventory") return { inventorySize: 36, container };
-            if (n === "health") return { currentValue: self.health };
+            if (n === "health") return { get currentValue() { return self.health; }, defaultValue: 20, setCurrentValue: v => { self.health = v; } };
             if (n === "equippable") return {
-                getEquipment: s => s === "Mainhand" ? container.getItem(self.selectedSlotIndex) : undefined,
-                setEquipment: (s, i) => container.setItem(self.selectedSlotIndex, i),
+                getEquipment: s => s === "Mainhand" ? container.getItem(self.selectedSlotIndex) : self.worn[s],
+                setEquipment: (s, i) => { if (s === "Mainhand") container.setItem(self.selectedSlotIndex, i); else self.worn[s] = i; },
                 getEquipmentSlot: () => ({ getItem: () => container.getItem(self.selectedSlotIndex) })
             };
         }
@@ -112,6 +114,11 @@ function player(mana = 15) {
             slots[i] = item?.clone();
             system.run(() => world.afterEvents.playerInventoryItemChange.emit({ player: self, slot: i, itemStack: slots[i]?.clone() }));
         },
+        addItem(item) {
+            const i = slots.findIndex(s => !s);
+            if (i < 0) return item;
+            container.setItem(i, item);
+        },
         getSlot: i => ({ isValid: true, hasItem: () => !!slots[i], get typeId() { return slots[i].typeId; }, get amount() { return slots[i].amount; },
             getItem: () => slots[i]?.clone(), setItem: item => container.setItem(i, item), hasTag: t => slots[i].hasTag(t) })
     };
@@ -120,14 +127,14 @@ function player(mana = 15) {
     system.advance(2);
     return self;
 }
-const block = () => {
-    let power = 4;
-    const b = { typeId: "mm:spellcrafter", isValid: true, location: {}, dimension: { playSound() { }, spawnItem() { } }, above: () => b, center: () => ({}),
+const block = (typeId = "mm:orb_ponderer", charge) => {
+    let power = charge;
+    const b = { typeId, isValid: true, location: {}, dimension: { playSound() { }, spawnItem() { } }, above: () => b, center: () => ({}),
         get permutation() { return { getState: () => power, withState: (k, v) => v }; }, setPermutation: v => { power = v; }, get power() { return power; } };
     return b;
 };
 const settle = async () => { for (let i = 0; i < 12; i++) { await null; await new Promise(r => setImmediate(r)); system.advance(1); } };
-const craft = (b, ...picks) => { answers.push(...picks); blocks["mm:spellcrafter"].onPlayerInteract({ player: p, block: b }); return settle(); };
+const craft = (b, ...picks) => { answers.push(...picks); blocks[b.typeId].onPlayerInteract({ player: p, block: b }); return settle(); };
 const hand = () => p.slots[0];
 const give = (i, id, n = 1) => { p.container.setItem(i, new ItemStack(id, n)); system.advance(2); };
 const use = () => { const item = p.container.getItem(0);
@@ -158,18 +165,16 @@ test("staff: made from a full scroll, costs BR mana, wears, upgrades keeping wea
     use();
     assert.equal(p.kicks.length, 1);
     assert.equal(p.props["5fs:mana"], 12);
-    assert.equal(p.props["mm:mana"], 20);
     assert.equal(hand().damage, 2);
 
     await craft(b, "Upgrade to II", "Upgrade");
     assert.equal(hand().props["mm:level"], 1, "no materials, no upgrade");
     give(2, "5fs_br:greater_scroll"); give(3, "5fs_br:rune_of_tides", 5); give(4, "5fs_br:rune_of_beasts", 1);
-    const power = b.power;
     await craft(b, "Upgrade to II", "Upgrade");
     assert.equal(hand().props["mm:level"], 2);
     assert.equal(hand().damage, 2, "wear is kept");
     assert.match(hand().lore[0], /4 Mana/);
-    assert.deepEqual([has("5fs_br:greater_scroll"), has("5fs_br:rune_of_tides"), has("5fs_br:rune_of_beasts"), b.power], [0, 4, 0, power - 1]);
+    assert.deepEqual([has("5fs_br:greater_scroll"), has("5fs_br:rune_of_tides"), has("5fs_br:rune_of_beasts"), b.power], [0, 4, 0, undefined]);
     use();
     assert.equal(p.props["5fs:mana"], 8);
 
@@ -197,20 +202,15 @@ test("book: permanent, costs mana and a rune, and holds only Dash", async () => 
     assert.equal(p.props["5fs:mana"], 9);
     forms.length = 0;
     await craft(b);
-    assert.deepEqual(forms[0].labels, ["Upgrade to II", "Remove Spell", "Exit"]);
+    assert.deepEqual(forms[0].labels, ["Swap Spell", "Upgrade to II", "Remove Spell", "Spell Info", "Dye"]);
 });
 
-test("a used scroll cannot make a staff, and mixed books are refused", async () => {
+test("a used scroll cannot make a staff", async () => {
     const b = block();
     give(0, "mm:staff"); give(1, "mm:dash_scroll");
     p.slots[1].damage = 1;
-    await craft(b, "Add Spell", "§cDash");
+    await craft(b, "Add Spell", "§cDash (used)");
     assert.equal(hand().typeId, "mm:staff");
-    p.slots[1].damage = 0;
-    give(0, "mm:spell_book");
-    p.slots[0].props = { "mm:spell_1": "mm:burst", "mm:level_1": 1, "mm:xp_1": 0 };
-    await craft(b, "Add Spell", "Dash I");
-    assert.equal(hand().props["mm:spell_2"], undefined);
     assert.equal(has("mm:scroll"), 1);
 });
 
@@ -220,7 +220,7 @@ test("scroll upgrade needs every charge", async () => {
     give(2, "5fs_br:greater_scroll"); give(3, "5fs_br:rune_of_tides"); give(4, "5fs_br:rune_of_beasts");
     use();
     await craft(b);
-    assert.deepEqual(forms[0].labels, ["Exit"]);
+    assert.deepEqual(forms[0].labels, ["Spell Info"]);
     p.slots[0].damage = 0;
     await craft(b, "Upgrade to II", "Upgrade");
     assert.equal(hand().props["mm:level"], 2);
@@ -263,16 +263,176 @@ test("cast time: pays at the end, and switching item cancels for free", () => {
     assert.equal(p.props["5fs:mana"], 12);
 });
 
-test("an old Dash staff becomes level I once, and other spells still use MM mana", () => {
+test("an old staff becomes level I once", () => {
     give(0, "mm:staff_air");
-    p.slots[0].props = { "mm:spell": "mm:dash" };
+    p.slots[0].props = { "mm:spell": "mm:launch" };
     p.container.setItem(0, p.container.getItem(0));
     system.advance(5);
     assert.equal(hand().props["mm:level"], 1);
-    give(0, "mm:scroll");
-    p.slots[0].props = { "mm:spell": "mm:launch" };
-    use();
-    assert.ok(p.props["mm:mana"] < 20);
-    assert.equal(p.props["5fs:mana"], 15);
-    assert.equal(p.kicks.length, 1);
+    assert.match(hand().lore[0], /5 Mana/);
+});
+
+test("an old three-spell book keeps one spell and returns the rest as scrolls, once", async () => {
+    give(0, "mm:spell_book");
+    p.slots[0].props = { "mm:spell_1": "mm:burst", "mm:level_1": 2, "mm:xp_1": 40, "mm:spell_2": "mm:hurricane", "mm:level_2": 3, "mm:spell_3": "mm:burst", "mm:level_3": 1 };
+    await craft(block());
+    assert.deepEqual([hand().props["mm:spell_1"], hand().props["mm:level_1"], hand().props["mm:spell_2"], hand().props["mm:xp_1"]], ["mm:burst", 2, undefined, undefined]);
+    system.advance(10);
+    await craft(block());
+    assert.deepEqual(p.slots.slice(1).filter(Boolean).map(s => [s.props["mm:spell"], s.props["mm:level"]]), [["mm:hurricane", 2], ["mm:burst", 1]]);
+});
+
+const ids = Object.keys(brSpells);
+const wait = () => system.advance(80);
+test("all 33 spells: costs, scrolls, staffs, books, levels and wear", () => {
+    assert.equal(ids.length, 33);
+    const oldLimit = p.props["5fs:maxMana"];
+    for (const id of ids) for (let level = 1; level <= brSpells[id].mana.length; level++) {
+        const data = brSpells[id];
+        for (const kind of ["scroll", "staff", "book"]) {
+            p = player(100);
+            p.dimension = new Proxy(p.dimension, { get: (t, k) => t[k] ?? (k === "isChunkLoaded" ? () => true : k === "getEntities" || k === "getPlayers" ? () => [] : k === "getBlock" || k === "getTopmostBlock" ? () => air : k === "spawnEntity" ? () => entity : () => { }) });
+            Object.assign(p, { health: 10, getEntitiesFromViewDirection: () => [], getBlockFromViewDirection: () => undefined, getEntities: () => [], getRotation: () => ({ x: 0, y: 0 }), getVelocity: () => ({ x: 0, y: 0, z: 0 }), applyDamage() { }, removeEffect() { }, extinguishFire() { }, isOnGround: true });
+            if (kind === "scroll") p.container.setItem(0, makeScroll(id, level));
+            else {
+                give(0, kind === "staff" ? "mm:staff_air" : "mm:spell_book");
+                p.slots[0].props = kind === "staff" ? { "mm:spell": id, "mm:level": level, "mm:br_lore": `${id}:${level}` } : { "mm:spell_1": id, "mm:level_1": level, "mm:br_lore": `${id}:${level}` };
+                give(1, data.bookRune.id, 9);
+            }
+            system.advance(3);
+            use();
+            const paid = () => Math.round((100 - brMana(p)) * 100) / 100;
+            if (kind !== "scroll" && data.cast[level - 1] > 0) assert.equal(paid(), 0, `${id} ${kind} pays after the cast time`);
+            wait();
+            const failed = ["mm:swap", "mm:teleport"].includes(id); // no target in this empty world
+            assert.equal(paid(), kind === "scroll" ? 0 : failed ? data.mana[level - 1] / 2 : data.mana[level - 1], `${id} ${level} ${kind}`);
+            if (kind === "book") assert.equal(has(data.bookRune.id), 9 - (failed ? 0 : data.bookRune.count), id);
+            if (kind === "staff") assert.ok(hand().damage >= 2 && hand().damage <= 8, id);
+            if (kind === "scroll") assert.ok(hand().damage >= 1 && hand().damage <= 4, id);
+        }
+    }
+});
+const entity = new Proxy({ isValid: true, gravity: 0, tryTeleport: () => true }, { get: (t, k) => t[k] ?? (() => entity) });
+const air = { typeId: "minecraft:air", isAir: true, isLiquid: false, y: 0, location: { x: 0, y: 0, z: 0 }, setType() { }, above: () => air };
+
+test("every craftable spell upgrades to its last level with the right scrolls and runes", async () => {
+    for (const [item, id] of Object.entries(craftedScrolls)) {
+        p = player();
+        give(0, item);
+        assert.equal(hand().props["mm:spell"], id);
+        for (let next = 2; next <= brSpells[id].mana.length; next++) {
+            give(1, brSpells[id].upgrade[next].id);
+            brSpells[id].runes.forEach((r, i) => give(2 + i, r.id));
+            const label = "Upgrade to " + "I".repeat(next);
+            await craft(block(), label, "Upgrade");
+            assert.equal(hand().props["mm:level"], next, id);
+            assert.equal(p.slots.filter(Boolean).length, 1, id + " uses everything");
+        }
+        forms.length = 0;
+        await craft(block());
+        assert.deepEqual(forms[0].labels, ["Spell Info"]);
+    }
+});
+
+test("swap, remove, spell info, and loot-only spells", async () => {
+    const b = block();
+    give(0, "mm:staff_air");
+    p.slots[0].props = { "mm:spell": "mm:dash", "mm:level": 1 };
+    p.slots[0].damage = 50;
+    p.container.setItem(1, makeScroll("mm:hellfire", 3)); system.advance(2);
+    await craft(b, "Swap Spell", "Hellfire III", "Yes");
+    assert.deepEqual([hand().typeId, hand().props["mm:level"], hand().damage], ["mm:staff_fire", 3, 50]);
+    forms.length = 0;
+    await craft(b, "Spell Info", "Back");
+    assert.deepEqual(forms[0].labels, ["Swap Spell", "Repair", "Remove Spell", "Spell Info", "Design"]);
+    await craft(b, "Remove Spell", "Remove");
+    assert.deepEqual([hand().typeId, hand().props["mm:spell"], hand().damage], ["mm:staff", undefined, 50]);
+});
+
+test("old blocks: charges still run out, the Spell Manager only does looks, the Scroll Crafter points to the Rune Table", async () => {
+    const old = block("mm:spellcrafter", 1);
+    give(0, "mm:staff"); give(1, "mm:dash_scroll");
+    await craft(old, "Add Spell", "Dash I", "Yes");
+    assert.equal(hand().typeId, "mm:staff_air");
+    assert.equal(old.power, 0);
+    forms.length = 0;
+    await craft(old);
+    assert.equal(forms.length, 0);
+    await craft(block("mm:spell_manager"));
+    assert.deepEqual(forms[0].labels, ["Spell Info", "Design"]);
+    await craft(block("mm:scroll_crafter"));
+    assert.match(p.messages.at(-1), /Rune Table/);
+});
+
+const amulet = name => ({ typeId: "mm:" + name, damage: 0, hasTag: t => t === "mm:amulet" || t === "mm:" + name,
+    getComponent() { const item = this; return { get damage() { return item.damage; }, set damage(v) { item.damage = v; }, maxDurability: 100 }; } });
+test("amulets: cheaper, faster, health cost, and wear", () => {
+    const cast = (name, id = "mm:burst") => {
+        p = player(50); p.health = 20;
+        p.dimension = new Proxy(p.dimension, { get: (t, k) => t[k] ?? (k === "isChunkLoaded" ? () => true : k === "getEntities" ? () => [] : k === "getBlock" ? () => air : () => { }) });
+        give(0, "mm:spell_book"); give(1, brSpells[id].bookRune.id, 5);
+        p.slots[0].props = { "mm:spell_1": id, "mm:level_1": 3, "mm:br_lore": id + ":3" };
+        p.worn.Offhand = amulet(name);
+        use();
+    };
+    cast("shivering_amulet"); system.advance(40);
+    assert.equal(p.props["5fs:mana"], 40);
+    assert.equal(p.worn.Offhand.damage, 1);
+    cast("blazing_amulet"); system.advance(10);
+    assert.equal(p.props["5fs:mana"], 50);
+    system.advance(6);
+    assert.equal(p.props["5fs:mana"], 35, "1.5 seconds becomes 1");
+    cast("altered_amulet"); system.advance(40);
+    assert.equal(p.health, 18);
+});
+
+test("the names of recipes, items and languages match the spell table", () => {
+    const read = f => readFileSync(new URL("../" + f, import.meta.url), "utf8");
+    const seen = new Set();
+    for (const [item, id] of Object.entries(craftedScrolls)) {
+        const r = JSON.parse(read(`BP/recipes/rune_table/${id.slice(3)}.json`))["minecraft:recipe_shaped"];
+        assert.equal(r.result.item, item);
+        assert.deepEqual([r.pattern[0][0], r.pattern[0][2], r.pattern[2]], [" ", " ", "   "], "the Rune Table has no corner slots");
+        const top = r.key.D?.item ?? "", sides = [r.key.A.item, r.key.C.item].sort().join();
+        assert.ok(!seen.has(r.key.B.item + top + sides)); seen.add(r.key.B.item + top + sides);
+        assert.equal(JSON.parse(read(`BP/items/spells/crafted/${id.slice(3)}.json`))["minecraft:item"].description.identifier, item);
+        for (const l of ["en_US", "de_DE", "es_ES", "fr_FR", "pt_BR", "ru_RU", "zh_CN"]) assert.match(read(`RP/texts/${l}.lang`), new RegExp(`^item\\.${item}=`, "m"));
+    }
+});
+
+const timer = text => packTimers.filter(j => String(j.f).includes(text)).map(j => j.f);
+test("gear regeneration pauses after spending, stops when full, and Reduction drains", () => {
+    const [pass] = timer("updateMana(player");
+    p.scoreboardIdentity = p; // boards in this mock are keyed by id
+    p.props["5fs:mana"] = 50;
+    const run = seconds => { for (let i = 0; i < seconds * 4; i++) { pass(); system.advance(5); } };
+    run(2);
+    assert.equal(p.props["5fs:mana"], 50, "no gear, no bonus");
+    p.worn.Offhand = amulet("sparkling_amulet");
+    run(2);
+    assert.ok(Math.abs(p.props["5fs:mana"] - 52) < 0.3, String(p.props["5fs:mana"]));
+    p.props["5fs:mana"] = 40; system.advance(1);
+    run(1);
+    assert.equal(p.props["5fs:mana"], 40);
+    p.props["5fs:mana"] = 99.9; run(5);
+    assert.equal(p.props["5fs:mana"], 100);
+    world.scoreboard.addObjective("mm:reduction_lvl").setScore(p, 2);
+    run(2);
+    assert.equal(p.props["5fs:mana"], 96);
+});
+
+test("Snowflake drains BR mana by level and stops at zero", () => {
+    const [drain] = timer('"mm:snowflake_active"');
+    world.getPlayers = ({ tags } = {}) => world.players.filter(x => !tags || tags.every(x.hasTag));
+    p.removeEffect = () => { };
+    give(0, "mm:staff_ice"); p.slots[0].props = { "mm:spell": "mm:snowflake", "mm:level": 1 };
+    for (const [level, perSecond] of [[1, 3], [2, 2], [3, 1.5]]) {
+        p.props["5fs:mana"] = 10; system.advance(2);
+        p.tags.add("mm:snowflake_active"); p.tags.add("mm:snowflake_active_" + level);
+        for (let i = 0; i < 4; i++) { drain(); system.advance(5); }
+        assert.ok(Math.abs(10 - perSecond - p.props["5fs:mana"]) < 0.05, `${level}: ${p.props["5fs:mana"]}`);
+        p.props["5fs:mana"] = 0; system.advance(2);
+        drain();
+        assert.ok(!p.tags.has("mm:snowflake_active"));
+    }
 });

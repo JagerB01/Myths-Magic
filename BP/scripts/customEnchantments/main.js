@@ -1,6 +1,5 @@
 
 import "./lootTables.js"
-import "./orbPonderer.js"
 import "./enchantFunctions.js"
 import "./ponderingTome.js"
 import "./removeIncompatibles.js"

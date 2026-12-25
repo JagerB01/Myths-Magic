@@ -27,22 +27,6 @@
             "minecraft:durability": {
                 "max_durability": 250
             },
-            "minecraft:repairable": {
-                "repair_items": [
-                    {
-                        "items": [
-                            "mm:staff"
-                        ],
-                        "repair_amount": "context.other->query.remaining_durability"
-                    },
-                    {
-                        "items": [
-                            "stick"
-                        ],
-                        "repair_amount": "query.max_durability * 0.25"
-                    }
-                ]
-            },
             "minecraft:hand_equipped": {
                 "value": true
             },

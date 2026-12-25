@@ -3,15 +3,10 @@ import {
     system,
     ItemStack
 } from "@minecraft/server";
-import { updateLore, getCost, getElement, getElementColour, getElementIcon, getLore, spellList } from "./main.js";
-
-import { sendNotification } from "main.js"
-import { convertStaff, staffDesigns } from "./spellCrafter.js"
-
-const addorremove = [
-    "give",
-    "take"
-]
+import { spellList } from "./main.js";
+import { convertStaff, staffDesigns } from "./staffItems.js"
+import { makeScroll } from "./brMagic.js"
+import { withBrLevel } from "./brCrafter.js"
 
 const staffTrims = [
     "default"
@@ -34,11 +29,10 @@ system.beforeEvents.startup.subscribe(event => {
         description: "Creates a spell book.",
         cheatsRequired: true,
         permissionLevel: 1,
-        mandatoryParameters: [Colours, Level, Spells],
-        optionalParameters: [Spells, Spells]
+        mandatoryParameters: [Colours, Level, Spells]
     }
     registry.registerCommand(spellbook,
-        (source, colour, level, spell1, spell2, spell3) => {
+        (source, colour, level, spell) => {
             const sourceEntity = source.sourceEntity;
             if (!colours.includes(colour)) {
                 sourceEntity.sendMessage("Invalid colour for spellbook")
@@ -50,35 +44,11 @@ system.beforeEvents.startup.subscribe(event => {
             } else {
                 itemId = "mm:" + colour + "_spell_book"
             }
-            var levelOverride = 1
-            if (level == undefined) {
-                levelOverride = 1
-            } else {
-                levelOverride = level
-            }
-            if (levelOverride < 1) levelOverride = 1
-            if (levelOverride > 3) levelOverride = 3
-            levelOverride = Math.floor(levelOverride)
             var book = new ItemStack(itemId, 1)
             sourceEntity.sendMessage("Granted " + itemId)
 
             system.run(() => {
-                if (spell1 !== undefined) {
-                    book.setDynamicProperty("mm:spell_1", spell1)
-                }
-                if (spell2 !== undefined) {
-                    book.setDynamicProperty("mm:spell_2", spell2)
-                }
-                if (spell3 !== undefined) {
-                    book.setDynamicProperty("mm:spell_3", spell3)
-                }
-                book.setDynamicProperty("mm:level_1", levelOverride)
-                book.setDynamicProperty("mm:level_2", levelOverride)
-                book.setDynamicProperty("mm:level_3", levelOverride)
-                book.setDynamicProperty("mm:xp_1", 0)
-                book.setDynamicProperty("mm:xp_2", 0)
-                book.setDynamicProperty("mm:xp_3", 0)
-                updateLore(book)
+                book = withBrLevel(book, { kind: "book", spell }, level)
                 var held = sourceEntity.getComponent("equippable").getEquipment("Mainhand")
                 if (!held) {
                     sourceEntity.getComponent("equippable").setEquipment("Mainhand", book)
@@ -94,19 +64,15 @@ system.beforeEvents.startup.subscribe(event => {
         description: "Creates a spell scroll.",
         cheatsRequired: true,
         permissionLevel: 1,
-        mandatoryParameters: [Spells]
+        mandatoryParameters: [Spells],
+        optionalParameters: [Level]
     }
     registry.registerCommand(spellscroll,
-        (source, spell1) => {
+        (source, spell, level) => {
             const sourceEntity = source.sourceEntity;
-            var book = new ItemStack("mm:scroll", 1)
 
             system.run(() => {
-                if (spell1 !== undefined) {
-                    book.setDynamicProperty("mm:spell", spell1)
-                }
-                book.setLore([("§8§o" + getCost(spell1, undefined, undefined) + " Mana§r"), getElementIcon(getElement(spell1)) + " " + getElementColour(getElement(spell1)) + getLore(spell1)])
-
+                const book = makeScroll(spell, level ?? 1)
                 var held = sourceEntity.getComponent("equippable").getEquipment("Mainhand")
                 if (!held) {
                     sourceEntity.getComponent("equippable").setEquipment("Mainhand", book)
@@ -125,20 +91,20 @@ system.beforeEvents.startup.subscribe(event => {
         cheatsRequired: true,
         permissionLevel: 1,
         mandatoryParameters: [Spells],
-        optionalParameters: [Designs]
+        optionalParameters: [Designs, Level]
     }
     registry.registerCommand(setstaff,
-        (source, spell, design) => {
+        (source, spell, design, level) => {
             const sourceEntity = source.sourceEntity;
             var held = sourceEntity.getComponent("equippable").getEquipment("Mainhand")
             if (held && !held.hasTag("mm:staff")) return;
             if (!held) held = new ItemStack("mm:staff", 1)
             system.run(() => {
                 if (design && design !== "default") {
-                    sourceEntity.getComponent("equippable").setEquipment("Mainhand", convertStaff(held, spell, design))
+                    sourceEntity.getComponent("equippable").setEquipment("Mainhand", convertStaff(held, spell, design, level))
 
                 } else {
-                    sourceEntity.getComponent("equippable").setEquipment("Mainhand", convertStaff(held, spell))
+                    sourceEntity.getComponent("equippable").setEquipment("Mainhand", convertStaff(held, spell, undefined, level))
                 }
             })
         }
@@ -156,61 +122,11 @@ system.beforeEvents.startup.subscribe(event => {
             system.run(() => {
                 for (const spell of spellList) {
                     if (spell == "all") continue;
-                    var scroll = new ItemStack("mm:scroll", 1)
-                    scroll.setDynamicProperty("mm:spell", spell)
-                    scroll.setLore([("§8§o" + getCost(spell, undefined, undefined) + " Mana§r"), getElementIcon(getElement(spell)) + " " + getElementColour(getElement(spell)) + getLore(spell)])
+                    const scroll = makeScroll(spell)
                     sourceEntity.dimension.spawnItem(scroll, sourceEntity.location)
                 }
             })
         }
     );
 
-    var craftableCommandList = []
-    for (const spell of spellList) {
-        craftableCommandList.push(spell)
-    }
-    craftableCommandList.push("all")
-    const Add = { name: "mm:choice", type: "Enum" };
-    registry.registerEnum("mm:choice", addorremove)
-
-    const Recipe = { name: "mm:recipe", type: "Enum" };
-    registry.registerEnum("mm:recipe", craftableCommandList)
-    const Target = { name: "victim", type: "PlayerSelector" };
-    const Toast = { name: "alert", type: "Boolean" };
-    const spellrecipe = {
-        name: "mm:spellrecipe",
-        description: "Add or Remove spell recipes.",
-        cheatsRequired: true,
-        permissionLevel: 1,
-        mandatoryParameters: [Add, Recipe],
-        optionalParameters: [Target, Toast]
-    }
-    registry.registerCommand(spellrecipe,
-        (source, add, recipe, target, toast) => {
-            const sourceEntity = source.sourceEntity;
-            if (!target) target = [sourceEntity];
-            if (add !== "give" && add !== "take") add = "give"
-            var recipesToDo = []
-            if (!toast) toast = false
-            if (recipe == "all") {
-                recipesToDo = spellList
-            } else {
-                recipesToDo = [recipe]
-            }
-            system.run(() => {
-                for (const player of target) {
-                    for (const recipeChange of recipesToDo) {
-                        if (recipeChange == "all") continue;
-                        if (add == "give" && !player.hasTag(recipeChange + "_recipe_unlocked")) {
-                            player.addTag(recipeChange + "_recipe_unlocked")
-                            if (toast == true) {
-                                sendNotification(player, `§dNew Recipe\n§r${getLore((recipeChange))}`, "textures/ui/form/spell/spell_" + recipeChange.replace("mm:", "").replace(" ",""), getElement(recipeChange))
-                            }
-                        }
-                        if (add == "take" && player.hasTag(recipeChange + "_recipe_unlocked")) player.removeTag(recipeChange + "_recipe_unlocked")
-                    }
-                }
-            })
-        }
-    );
 });

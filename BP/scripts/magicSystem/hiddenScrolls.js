@@ -9,9 +9,8 @@ import {
     ModalFormData
 } from "@minecraft/server-ui";
 
-import { getElement, getElementColour, getElementIcon, getCost, getLore, spellList } from "./main.js"
-import { sendNotification } from "main.js"
-import { isBrSpell } from "./brMagic.js"
+import { getLore, spellList } from "./main.js"
+import { makeScroll, foundLevel } from "./brMagic.js"
 
 system.beforeEvents.startup.subscribe((event) => {
     event.itemComponentRegistry.registerCustomComponent("mm:mystery_scroll", {
@@ -40,13 +39,7 @@ system.beforeEvents.startup.subscribe((event) => {
             if (spellOptions.length >= 1) {
                 let rand = Math.floor(Math.random() * spellOptions.length);
                 let spell = spellOptions[rand];
-                newScroll.setLore([("§8§o" + getCost(spell, undefined, undefined) + " Mana§r"), getElementIcon(getElement(spell)) + " " + getElementColour(getElement(spell)) + getLore(spell)])
-                newScroll.setDynamicProperty("mm:spell", spell)
-
-                if (!isBrSpell(spell) && !source.hasTag(spell + "_recipe_unlocked")) {
-                    source.addTag(spell + "_recipe_unlocked")
-                    sendNotification(source, `§dNew Recipe\n§r${getLore((spell))}`, "textures/ui/form/spell/spell_" + spell.replace("mm:", "").replace(" ",""), getElement(spell))
-                }
+                newScroll = makeScroll(spell, foundLevel(spell))
             }
 
             equippable.setEquipment("Mainhand", newScroll)
@@ -84,16 +77,11 @@ system.beforeEvents.startup.subscribe((event) => {
                     return;
                 } else {
                     const selectedSpell = buttonArray[r.selection]
-                    newScroll.setLore([("§8§o" + getCost(selectedSpell, undefined, undefined) + " Mana§r"), getElementIcon(getElement(selectedSpell)) + " " + getElementColour(getElement(selectedSpell)) + getLore(selectedSpell)])
-                    newScroll.setDynamicProperty("mm:spell", selectedSpell)
+                    newScroll = makeScroll(selectedSpell)
                     equippable.setEquipment("Mainhand", newScroll)
                     source.dimension.spawnParticle("minecraft:witchspell_emitter", source.location)
                     source.playSound("block.enchanting_table.use", { pitch: 0.5 })
                     source.startItemCooldown("spell", 20);
-                    if (!isBrSpell(selectedSpell) && !source.hasTag(selectedSpell + "_recipe_unlocked")) {
-                        source.addTag(selectedSpell + "_recipe_unlocked")
-                        sendNotification(source, `§dNew Recipe\n§r${getLore((selectedSpell))}`, "textures/ui/form/spell/spell_" + selectedSpell.replace("mm:", "").replace(" ",""), getElement(selectedSpell))
-                    }
                 }
             }).catch(e => {
                 console.error(e, e.stack);

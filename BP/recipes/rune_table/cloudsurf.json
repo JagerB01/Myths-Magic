@@ -1,0 +1,33 @@
+{
+    "format_version": "1.20.80",
+    "minecraft:recipe_shaped": {
+        "description": {
+            "identifier": "mm:rune_table_cloudsurf"
+        },
+        "tags": [
+            "runetable"
+        ],
+        "key": {
+            "A": {
+                "item": "5fs_br:rune_of_tides"
+            },
+            "B": {
+                "item": "5fs_br:greater_scroll"
+            },
+            "C": {
+                "item": "5fs_br:rune_of_void"
+            }
+        },
+        "pattern": [
+            "   ",
+            "ABC",
+            "   "
+        ],
+        "result": {
+            "item": "mm:cloudsurf_scroll"
+        },
+        "unlock": {
+            "context": "AlwaysUnlocked"
+        }
+    }
+}

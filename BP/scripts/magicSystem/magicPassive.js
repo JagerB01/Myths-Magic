@@ -6,7 +6,8 @@ import {
     EntityDamageCause
 } from "@minecraft/server";
 
-import { applyElementDamage, getCurrentMana, getMaxMana, clampValue, getDirection, makeVector } from "./main.js"
+import { applyElementDamage, clampValue, getDirection, makeVector } from "./main.js"
+import { brMana, spendBrMana } from "./brMagic.js"
 
 
 function getDistanceBetween(target, entity) {
@@ -145,7 +146,7 @@ world.afterEvents.entityHurt.subscribe((e) => {
         if (!level) return;
         const siphoned = clampValue(damage * (0.2 + (level / 12)), 0.1, 5)
         attacker.dimension.spawnParticle("mm:siphon_heal", attacker.location)
-        attacker.setDynamicProperty("mm:mana", clampValue(getCurrentMana(attacker) + siphoned, getCurrentMana(attacker), getMaxMana(attacker)))
+        spendBrMana(attacker, -siphoned)
         //debugMessage(`§7${attacker.nameTag} siphoned ${siphoned}/${damage}`)
 
     }
@@ -523,6 +524,16 @@ world.afterEvents.entityHurt.subscribe((e) => {
 })
 
 
+function currentMana(player) {
+    return brMana(player) ?? 0
+}
+
+function drainMana(player, amount) {
+    if (player.getGameMode() === "Creative") return
+    spendBrMana(player, amount)
+    channelWard(player, amount * 0.5) // the ward counts half of BR mana, as it does for casts
+}
+
 function hasSnowflake(item) {
     if (item.getDynamicProperty("mm:spell_1") == "mm:snowflake") return true;
     if (item.getDynamicProperty("mm:spell_2") == "mm:snowflake") return true;
@@ -550,7 +561,7 @@ system.runInterval(() => {
             player.dimension.playSound("spell.purify.clear", player.location, { pitch: 2 })
             return;
         }
-        if (getCurrentMana(player) <= 0) {
+        if (currentMana(player) <= 0) {
 
             player.removeEffect("levitation")
             player.removeTag(levelTag)
@@ -571,14 +582,11 @@ system.runInterval(() => {
             player.removeTag("mm:snowflake_active")
 
         } else {
-            player.addEffect("levitation", clampValue(getCurrentMana(player) * 10, 10, 999999), { amplifier: level })
+            player.addEffect("levitation", clampValue(currentMana(player) * 10, 10, 999999), { amplifier: level })
             player.dimension.spawnParticle("mm:glaciate", player.location)
-            const currentMana = getCurrentMana(player)
-            const removeAmount = 0.6 / level
-            const afterMana = currentMana - removeAmount
-            if (afterMana < 0) player.setDynamicProperty("mm:mana", 0)
-            if (afterMana >= 0) player.setDynamicProperty("mm:mana", afterMana)
-            channelWard(player, Math.min(currentMana, removeAmount))
+            const manaLeft = currentMana(player)
+            const removeAmount = 1.5 / (level + 1) // 3, 2 and 1.5 mana a second
+            drainMana(player, Math.min(manaLeft, removeAmount))
             const cd = held.getComponent("minecraft:cooldown")
             player.startItemCooldown(cd.cooldownCategory, 50);
         }
@@ -632,7 +640,7 @@ system.runInterval(() => {
             player.dimension.playSound("spell.purify.clear", player.location, { pitch: 2 })
             return;
         }
-        if (getCurrentMana(player) <= 0) {
+        if (currentMana(player) <= 0) {
 
             player.removeEffect("slowness")
             player.removeTag(levelTag)
@@ -654,14 +662,11 @@ system.runInterval(() => {
 
         } else {
             healPlayer(player, level * 1 / 7.5)
-            player.addEffect("slowness", 1 + (getCurrentMana(player) * 10), { amplifier: 5 })
+            player.addEffect("slowness", 1 + (currentMana(player) * 10), { amplifier: 5 })
             player.dimension.spawnParticle("mm:roots", player.location)
-            const currentMana = getCurrentMana(player)
-            const removeAmount = 0.4
-            const afterMana = currentMana - removeAmount
-            if (afterMana < 0) player.setDynamicProperty("mm:mana", 0)
-            if (afterMana >= 0) player.setDynamicProperty("mm:mana", afterMana)
-            channelWard(player, Math.min(currentMana, removeAmount))
+            const manaLeft = currentMana(player)
+            const removeAmount = 0.75 // 3 mana a second
+            drainMana(player, Math.min(manaLeft, removeAmount))
             const cd = held.getComponent("minecraft:cooldown")
             player.startItemCooldown(cd.cooldownCategory, 50);
         }

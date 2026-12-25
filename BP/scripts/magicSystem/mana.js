@@ -1,192 +1,65 @@
+// MM gear bonuses on top of Bedrock Reimagined mana. BR owns the mana pool, its maximum and its own regeneration.
+import { world, system } from "@minecraft/server";
 import { syncWard } from "./arcaneWard.js";
-import { bridgeMagicDisplay } from "../bridge_display.js";
-import {
-    world,
-    system
-} from "@minecraft/server";
-import { getCurrentMana, getMaxMana, getCost, getMana, getElement } from "./main.js";
+import { brMana, spendBrMana, hasAmulet } from "./brMagic.js";
 
-const base_regenSpeed = 0.1
-const regularMax = 20
-const sparklingAmuletMax = 30
+const interval = 5;
+const baseRegen = 1 * interval / 20; // BR restores 1 mana a second before its own speed-up
+const pauseTicks = 30; // BR waits this long after mana is spent, so bonuses do too
+const states = new Map();
 
-
-function displayMana(player) {
-    if (player.getDynamicProperty("mm:altered")) {
-        const equippable = player.getComponent("minecraft:equippable")
-        const main = equippable.getEquipment("Mainhand")
-        if (main && main.hasTag("mm:alterrealm_clock")) return;
-        const off = equippable.getEquipment("Offhand")
-        if (off && off.hasTag("mm:alterrealm_clock")) return;
-    }
-    const currentMana = Math.round(getCurrentMana(player) * 100) / 100
-    var red = false
-    if (player.hasTag("mm:red_mana_bar") || player.getDynamicProperty("mm:altered") == true) red = true
-
-    const equippable = player.getComponent("minecraft:equippable")
-    if (equippable !== undefined) {
-        const held = equippable.getEquipment("Mainhand")
-        if (held) {
-            if (held.hasTag("mm:spell_caster")) {
-                if (held.typeId == "mm:scroll" || held.getComponent("mm:staff")) {
-                    const spell = held.getDynamicProperty("mm:spell")
-                    if (spell !== undefined) {
-                        var manaCost = getMana(spell)
-                        const offHand = equippable.getEquipment("Offhand")
-                        if (player.hasTag("novelty:mm:shivering_amulet")) {
-                            manaCost = manaCost * 2 / 3
-                        } else {
-                            if (offHand) {
-                                if (offHand.hasTag("mm:shivering_amulet")) manaCost = manaCost * 2 / 3
-                            }
-                        }
-                        if (manaCost > currentMana) red = true
-                    }
-                } else {
-                    var manaCost = 0
-                    const spell1 = held.getDynamicProperty("mm:spell_1")
-                    const spell2 = held.getDynamicProperty("mm:spell_2")
-                    const spell3 = held.getDynamicProperty("mm:spell_3")
-                    manaCost = getCost(spell1, spell2, spell3)
-                    const offHand = equippable.getEquipment("Offhand")
-                    if (player.hasTag("novelty:mm:shivering_amulet")) {
-                        manaCost = manaCost * 2 / 3
-                    } else {
-                        if (offHand) {
-                            if (offHand.hasTag("mm:shivering_amulet")) manaCost = manaCost * 2 / 3
-                        }
-                    }
-                    if (manaCost > currentMana) red = true
-                }
-            }
-        }
-    }
-    if (player.hasTag("mm:purple_mana_bar")) red = false
-    if (red == true) {
-        if(player.dimension.id == "mm:alterrealm" && Math.random() > 0.95) {
-            bridgeMagicDisplay(player, "mana", `§m§n§a§l§r §k§c§l${currentMana}§r `)
-        } else {
-            bridgeMagicDisplay(player, "mana", `§m§n§a§l§r §c§l${currentMana} `)
-        }
-    } else {
-        bridgeMagicDisplay(player, "mana", `§m§n§a§r §d§l${currentMana} `)
-    }
+function bonusShare(player, equippable) {
+    let share = 0;
+    for (const slot of ["Head", "Chest", "Legs", "Feet"])
+        if (equippable.getEquipment(slot)?.hasTag("mm:boosted_mana_regen")) share += 0.25;
+    if (hasAmulet(player, "sparkling_amulet")) share += 1;
+    if (hasAmulet(player, "blazing_amulet")) share += 0.5;
+    if (equippable.getEquipment("Head")?.hasTag("mm:mages_hat")) share = 24;
+    return share;
 }
 
-function setRegenSpeed(player) {
-    let regen = base_regenSpeed
-    const equippable = player.getComponent("minecraft:equippable")
-    if (equippable !== undefined) {
-        const head = equippable.getEquipment("Head")
-        if (head !== undefined) {
-            if (head.hasTag("mm:boosted_mana_regen")) regen += base_regenSpeed / 4
-        }
-        const chest = equippable.getEquipment("Chest")
-        if (chest !== undefined) {
-            if (chest.hasTag("mm:boosted_mana_regen")) regen += base_regenSpeed / 4
-        }
-        const legs = equippable.getEquipment("Legs")
-        if (legs !== undefined) {
-            if (legs.hasTag("mm:boosted_mana_regen")) regen += base_regenSpeed / 4
-        }
-        const feet = equippable.getEquipment("Feet")
-        if (feet !== undefined) {
-            if (feet.hasTag("mm:boosted_mana_regen")) regen += base_regenSpeed / 4
-        }
-        syncWard(player, head, chest, legs, feet)
-        const offHand = equippable.getEquipment("Offhand")
-        if (player.hasTag("novelty:mm:sparkling_amulet")) {
-            regen += base_regenSpeed / 2
-        } else if (offHand) {
-            if (offHand.hasTag("mm:sparkling_amulet")) regen += base_regenSpeed / 2
-
-        }
-        if (player.hasTag("novelty:mm:blazing_amulet")) {
-            regen += base_regenSpeed
-        } else if (offHand) {
-            if (offHand.hasTag("mm:blazing_amulet")) regen += base_regenSpeed
-
-        }
-        if (head !== undefined) {
-            if (head.hasTag("mm:mages_hat")) regen = base_regenSpeed * 25
-        }
-    }
-
-    const reductionL = world.scoreboard.getObjective("mm:reduction_lvl")
-    if (reductionL == undefined) return regen
-    if (!reductionL.hasParticipant(player.scoreboardIdentity)) return regen;
-    regen = regen - (base_regenSpeed * (reductionL.getScore(player) + 1))
-    //if (regen < 0) regen = 0
-    return regen
+// The Reduction effect. Level 1 only holds mana still, higher levels drain it.
+function reductionLevel(player) {
+    const board = world.scoreboard.getObjective("mm:reduction_lvl"), id = player.scoreboardIdentity;
+    return board && id && board.hasParticipant(id) ? board.getScore(id) : undefined;
 }
 
+function updateMana(player, equippable) {
+    const mana = brMana(player);
+    if (mana === undefined || player.getGameMode() === "Creative") return;
+    const reduction = reductionLevel(player);
+    if (reduction !== undefined) {
+        const drain = Math.min(mana, Math.max(0.01, baseRegen * reduction));
+        if (drain > 0) spendBrMana(player, drain);
+        states.delete(player.id);
+        return;
+    }
+    const state = states.get(player.id) ?? { mana, resume: 0 };
+    states.set(player.id, state);
+    if (mana < state.mana - 0.005) {
+        state.resume = system.currentTick + pauseTicks;
+        state.full = undefined;
+    } else if (state.gave && mana <= state.mana + 0.001) state.full = mana; // a bonus that did nothing: mana is full
+    else if (state.full !== undefined && mana > state.full + 0.005) state.full = undefined;
+    state.mana = mana;
+    state.gave = false;
+    if (system.currentTick < state.resume || state.full !== undefined) return;
+    if (player.hasTag("mm:snowflake_active") || player.hasTag("mm:roots_active")) return;
+    const share = bonusShare(player, equippable);
+    if (!share) return;
+    spendBrMana(player, -baseRegen * share);
+    state.gave = true;
+}
 
 system.runInterval(() => {
     for (const player of world.getAllPlayers()) {
-        if (!player.hasTag("mm:been_loaded")) {
-            player.addTag("mm:been_loaded")
-            player.setDynamicProperty("mm:mana", regularMax)
-            player.setDynamicProperty("mm:max_mana", regularMax)
-        }
-        const equippable = player.getComponent("minecraft:equippable")
-        const offHand = equippable.getEquipment("Offhand")
-        if (player.hasTag("novelty:mm:sparkling_amulet")) {
-            if (getMaxMana(player) == regularMax && player.hasTag("novelty:mm:sparkling_amulet")) {
-                player.setDynamicProperty("mm:max_mana", sparklingAmuletMax)
-            }
-        } else if (offHand !== undefined) {
-            if (getMaxMana(player) == regularMax && offHand.hasTag("mm:sparkling_amulet")) {
-
-                player.setDynamicProperty("mm:max_mana", sparklingAmuletMax)
-            } else if (getMaxMana(player) == sparklingAmuletMax && !offHand.hasTag("mm:sparkling_amulet")) {
-
-                player.setDynamicProperty("mm:max_mana", regularMax)
-            }
-        } else if (getMaxMana(player) == sparklingAmuletMax && !player.hasTag("novelty:mm:sparkling_amulet")) {
-
-            player.setDynamicProperty("mm:max_mana", regularMax)
-
-        } else {
-            if (getMaxMana(player) == sparklingAmuletMax) {
-
-                player.setDynamicProperty("mm:max_mana", regularMax)
-            }
-        }
-        var regenSpeed = setRegenSpeed(player)
-        if (!player.hasTag("mm:snowflake_active") && !player.hasTag("mm:roots_active")) {
-            if (getMaxMana(player) > getCurrentMana(player) || regenSpeed < 0) {
-                //world.sendMessage(`${getCurrentMana(player)}`)
-                const difference = getMaxMana(player) - getCurrentMana(player)
-                if (getCurrentMana(player) + regenSpeed < 0) {
-                    player.setDynamicProperty("mm:mana", 0)
-                } else if (difference >= regenSpeed) {
-                    player.setDynamicProperty("mm:mana", getCurrentMana(player) + regenSpeed)
-                } else {
-                    player.setDynamicProperty("mm:mana", getMaxMana(player))
-                }
-                if (difference <= regenSpeed) displayMana(player)
-
-            }
-        }
+        if (!player.hasTag("mm:been_loaded")) player.addTag("mm:been_loaded");
+        const equippable = player.getComponent("minecraft:equippable");
+        if (!equippable) continue;
+        syncWard(player, equippable.getEquipment("Head"), equippable.getEquipment("Chest"),
+            equippable.getEquipment("Legs"), equippable.getEquipment("Feet"));
+        updateMana(player, equippable);
     }
-}, 5)
+}, interval);
 
-system.runInterval(() => {
-    for (const player of world.getAllPlayers()) {
-        if (getCurrentMana(player) > getMaxMana(player)) player.setDynamicProperty("mm:mana", getMaxMana(player))
-        if (getCurrentMana(player) < getMaxMana(player)) {
-            displayMana(player)
-        } else {
-            const held = player.getComponent("minecraft:equippable").getEquipment("Mainhand")
-            if (!held) continue;
-            if (held.hasTag("mm:spell_caster")) displayMana(player)
-        }
-    }
-})
-
-world.afterEvents.entityDie.subscribe((e) => {
-    const entity = e.deadEntity;
-    if (entity.typeId == "minecraft:player") {
-        if (getCurrentMana(entity) < getMaxMana(entity)) entity.setDynamicProperty("mm:mana", getMaxMana(entity))
-    }
-})
+world.afterEvents.playerLeave.subscribe(({ playerId }) => states.delete(playerId));

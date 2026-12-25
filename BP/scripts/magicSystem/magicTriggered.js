@@ -4,7 +4,7 @@ import {
     EntityDamageCause
 } from "@minecraft/server";
 
-import { validTarget, getElement, applyElementDamage, clampValue, getCurrentMana, getDirection, protEnchantLvl, getMaxMana, makeVector } from "./main.js";
+import { validTarget, getElement, applyElementDamage, clampValue, getDirection, protEnchantLvl, makeVector } from "./main.js";
 import { addCustomEffect } from "customEffects/main.js"
 // false = refundable failure, null = no effect without a refund, void/true = cast.
 export function runSpell(source, spell, level, originLoc, staff) {
@@ -116,6 +116,7 @@ export function runSpell(source, spell, level, originLoc, staff) {
 }
 
 import "./spellcasting.js";
+import { spendBrMana } from "./brMagic.js";
 
 function launch(player, level) {
     var knockbackTarget = player
@@ -787,7 +788,7 @@ function purifyEffect(loc, dim, owner, level) {
             if (target == owner) manaRestore += 0.01
             if (target.typeId == "minecraft:player") {
                 target.runCommand("scriptevent mm:remove_custom_effects")
-                target.setDynamicProperty("mm:mana", clampValue(getCurrentMana(target) + manaRestore, 0, getMaxMana(target)))
+                spendBrMana(target, -manaRestore)
             }
             const targetEffects = target.getEffects()
             for (const effect of targetEffects) {

@@ -1,25 +1,36 @@
-// Spellcrafter menus for spells that run on Bedrock Reimagined mana: upgrade and repair.
+// The Spellcrafter: everything that happens to a staff, spell book or scroll after the Rune Table.
 import { world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { getLore, levelText, updateLore } from "./main.js";
-import { convertStaff } from "./spellCrafter.js";
-import { brSpells, brSpellOn, brLore, brLevel, countItem, takeItem, fullScrolls, craftedScrolls, makeScroll } from "./brMagic.js";
+import { convertStaff } from "./staffItems.js";
+import { spellInfoMenu, dyeSpellMenu, designStaffMenu } from "./spellManager.js";
+import { brSpells, brSpellOn, brLore, brLevel, bookSpells, countItem, takeItem, fullScrolls, craftedScrolls, makeScroll } from "./brMagic.js";
 
 const repairShare = 0.25;
+const listTitle = "mm:spell_crafter_grid_menu"; // drawn as the purple list
+const icon = name => "textures/ui/form/" + name;
+export const spellIcon = spell => icon("spell/spell_" + spell.replace("mm:", ""));
+
+function writeBook(book, spell, level) {
+    for (let i = 1; i <= 3; i++) for (const key of ["spell", "level", "xp"]) book.setDynamicProperty(`mm:${key}_${i}`, undefined);
+    if (spell) {
+        book.setDynamicProperty("mm:spell_1", spell);
+        book.setDynamicProperty("mm:level_1", level);
+    }
+    updateLore(book);
+}
 
 // Write a spell level and its lore onto a caster. Staffs come back as a new item.
 export function withBrLevel(item, held, level) {
-    level = brLevel(level);
+    level = brLevel(level, held.spell);
     const marker = `${held.spell}:${level}`;
     if (held.kind === "staff") {
         const staff = convertStaff(item, held.spell, undefined, level);
         staff.setDynamicProperty("mm:br_lore", marker);
         return staff;
     }
-    if (held.kind === "book") {
-        item.setDynamicProperty("mm:level_1", level);
-        updateLore(item);
-    } else {
+    if (held.kind === "book") writeBook(item, held.spell, level);
+    else {
         item.setDynamicProperty("mm:level", level);
         item.setLore(brLore("scroll", held.spell, level));
     }
@@ -27,26 +38,99 @@ export function withBrLevel(item, held, level) {
     return item;
 }
 
+// Brings an item from before 1.0.23 up to date. A book keeps its first spell; the others come back as full scrolls.
+function modernise(player, item) {
+    const held = brSpellOn(item);
+    if (!held || item.getDynamicProperty("mm:br_lore") === `${held.spell}:${held.level}`) return;
+    const extra = held.kind === "book" ? bookSpells(item).slice(1) : [];
+    return { item: withBrLevel(item, held, held.level), giveExtra() {
+        const container = player.getComponent("minecraft:inventory").container;
+        for (const { spell, level } of extra) {
+            const left = container.addItem(makeScroll(spell, level));
+            if (left) player.dimension.spawnItem(left, player.location);
+        }
+    } };
+}
+
 function refuse(player, block, message) {
-    player.sendMessage("§7§o" + message);
+    player.sendMessage(typeof message === "string" ? "§7§o" + message : message);
     block.dimension.playSound("block.end_portal_frame.fill", block.location, { volume: 1, pitch: 0.3 });
 }
 
-// Forms stay open while the world moves on, so check everything again before taking items.
-function stillHeld(player, block, item, held) {
-    if (!player.isValid || !block.isValid || !(block.permutation.getState("mm:power") > 0)) return;
+// Old Spellcrafters hold a limited charge. The new one has no charge and never runs out.
+const power = block => block.permutation.getState("mm:power");
+
+// Forms stay open while the world moves on, so check everything again before changing items.
+function stillHeld(player, bench, item, held) {
+    const { block } = bench;
+    if (!player.isValid || !block.isValid || block.typeId !== bench.typeId || power(block) === 0) return;
     const now = player.getComponent("minecraft:equippable").getEquipment("Mainhand");
     const spell = brSpellOn(now);
-    if (now?.typeId === item.typeId && spell?.spell === held.spell && spell.level === held.level) return now;
+    if (now?.typeId === item.typeId && spell?.spell === held?.spell && spell?.level === held?.level) return now;
 }
 
-function finishWork(player, block, item, reducePower) {
+function finishWork(player, bench, item) {
+    const { block } = bench;
     player.getComponent("minecraft:equippable").setEquipment("Mainhand", item);
     player.playSound("random.levelup", { pitch: 1.4 });
-    reducePower(block);
+    const left = power(block);
+    if (left === undefined) {
+        block.dimension.playSound("block.orb_ponderer.success", block.location, { volume: 1 });
+        return;
+    }
+    block.setPermutation(block.permutation.withState("mm:power", left - 1));
+    block.dimension.playSound("block.spellcrafter.use_" + (5 - left), block.location);
 }
 
-function upgradeMenu(player, item, block, held, actions) {
+function show(form, player, onPick, onCancel) {
+    form.show(player).then(r => {
+        if (!player.isValid) return;
+        if (r.canceled) onCancel?.();
+        else onPick(r.selection);
+    }).catch(e => console.error(e, e.stack));
+}
+
+const itemName = { staff: "Staff", book: "Spell Book", scroll: "Scroll" };
+
+function confirmScroll(player, bench, item, held, kind, spell) {
+    const best = fullScrolls(player, spell).pop();
+    if (!best) return refuse(player, bench.block, "That scroll needs all its charges.");
+    const name = `${getLore(spell)} ${levelText(best.level)}`;
+    const form = new ActionFormData()
+        .title(`${held ? "Swap to" : "Add"} ${name}`)
+        .body(`Uses up your ${name} Scroll.\n` + (held ? `§c${getLore(held.spell)} ${levelText(held.level)} will be lost.§r\n` : "") + "\n")
+        .button("Yes")
+        .button("Back");
+    show(form, player, pick => {
+        if (pick === 1) return scrollMenu(player, bench, item, held, kind);
+        const now = stillHeld(player, bench, item, held);
+        if (!now) return;
+        const scroll = fullScrolls(player, spell).pop();
+        if (!scroll) return refuse(player, bench.block, "That scroll needs all its charges.");
+        player.getComponent("minecraft:inventory").container.setItem(scroll.slot, undefined);
+        finishWork(player, bench, withBrLevel(now, { kind, spell }, scroll.level));
+    });
+}
+
+function scrollMenu(player, bench, item, held, kind) {
+    const container = player.getComponent("minecraft:inventory").container;
+    const spells = [];
+    for (let i = 0; i < container.size; i++) {
+        const scroll = container.getItem(i);
+        const found = scroll?.typeId === "mm:scroll" ? brSpellOn(scroll) : undefined;
+        if (found && !spells.includes(found.spell)) spells.push(found.spell);
+    }
+    if (!spells.length) return refuse(player, bench.block, { translate: "spellcrafter.no_scrolls" });
+    const form = new ActionFormData().title(listTitle).body("Choose a Scroll");
+    for (const spell of spells) {
+        const best = fullScrolls(player, spell).pop();
+        form.button(best ? `${getLore(spell)} ${levelText(best.level)}` : `§c${getLore(spell)} (used)`, spellIcon(spell));
+    }
+    show(form, player, pick => confirmScroll(player, bench, item, held, kind, spells[pick]),
+        () => itemMenu(player, bench, item));
+}
+
+function upgradeMenu(player, bench, item, held) {
     const data = brSpells[held.spell], next = held.level + 1;
     const needs = [{ ...data.upgrade[next], count: 1 }, ...data.runes];
     const creative = player.getGameMode() === "Creative";
@@ -56,22 +140,21 @@ function upgradeMenu(player, item, block, held, actions) {
             `${countItem(player, n.id) >= n.count ? "§a" : "§c"}${n.name} x${n.count}§r`).join("\n") + "\n\n")
         .button("Upgrade")
         .button("Back");
-    form.show(player).then(r => {
-        if (r.canceled) return;
-        if (r.selection === 1) return openBrMenu(player, item, block, actions);
-        const now = stillHeld(player, block, item, held);
+    show(form, player, pick => {
+        if (pick === 1) return itemMenu(player, bench, item);
+        const now = stillHeld(player, bench, item, held);
         if (!now) return;
         if (held.kind === "scroll" && now.getComponent("minecraft:durability").damage > 0)
-            return refuse(player, block, "Only a scroll with all its charges can be upgraded.");
+            return refuse(player, bench.block, "Only a scroll with all its charges can be upgraded.");
         if (!creative) {
-            if (needs.some(n => countItem(player, n.id) < n.count)) return refuse(player, block, "Not enough materials.");
+            if (needs.some(n => countItem(player, n.id) < n.count)) return refuse(player, bench.block, "Not enough materials.");
             for (const n of needs) takeItem(player, n.id, n.count);
         }
-        finishWork(player, block, withBrLevel(now, held, next), actions.reducePower);
-    }).catch(e => console.error(e, e.stack));
+        finishWork(player, bench, withBrLevel(now, held, next));
+    });
 }
 
-function repairMenu(player, item, block, held, actions) {
+function repairMenu(player, bench, item, held) {
     const name = getLore(held.spell);
     const form = new ActionFormData()
         .title(`Repair ${name} Staff`)
@@ -79,46 +162,83 @@ function repairMenu(player, item, block, held, actions) {
             `You have ${fullScrolls(player, held.spell).length}. The weakest is used first.\n\n`)
         .button("Repair")
         .button("Back");
-    form.show(player).then(r => {
-        if (r.canceled) return;
-        if (r.selection === 1) return openBrMenu(player, item, block, actions);
-        const now = stillHeld(player, block, item, held);
+    show(form, player, pick => {
+        if (pick === 1) return itemMenu(player, bench, item);
+        const now = stillHeld(player, bench, item, held);
         if (!now) return;
         const durability = now.getComponent("minecraft:durability");
         if (durability.damage <= 0) return;
         if (player.getGameMode() !== "Creative") {
             const scroll = fullScrolls(player, held.spell)[0];
-            if (!scroll) return refuse(player, block, `You need a ${name} Scroll with all its charges.`);
+            if (!scroll) return refuse(player, bench.block, `You need a ${name} Scroll with all its charges.`);
             player.getComponent("minecraft:inventory").container.setItem(scroll.slot, undefined);
         }
         durability.damage = Math.max(0, durability.damage - Math.ceil(durability.maxDurability * repairShare));
-        finishWork(player, block, now, actions.reducePower);
-    }).catch(e => console.error(e, e.stack));
+        finishWork(player, bench, now);
+    });
 }
 
-// actions: reducePower(block), swap(player, item, block), wipe(player, item, block)
-export function openBrMenu(player, item, block, actions) {
-    const held = brSpellOn(item);
-    if (!held) return;
-    const damage = item.getComponent("minecraft:durability")?.damage ?? 0;
-    const options = [];
+function removeMenu(player, bench, item, held) {
     const form = new ActionFormData()
-        .title(`${getLore(held.spell)} ${levelText(held.level)}`)
-        .body(held.kind === "scroll" && damage > 0 ? "Only a scroll with all its charges can be upgraded."
-            : held.level === 3 ? "This spell is at its highest level." : "What would you like to do?");
-    const add = (text, action) => { form.button(text); options.push(action); };
-    if (held.level < 3 && !(held.kind === "scroll" && damage > 0))
-        add(`Upgrade to ${levelText(held.level + 1)}`, () => upgradeMenu(player, item, block, held, actions));
-    if (held.kind === "staff" && damage > 0) add("Repair", () => repairMenu(player, item, block, held, actions));
-    if (held.kind === "staff") add("Swap Spell", () => actions.swap(player, item, block));
-    if (held.kind !== "scroll") add("Remove Spell", () => actions.wipe(player, item, block));
-    add("Exit", () => { });
-    form.show(player).then(r => {
-        if (!r.canceled) options[r.selection]?.();
-    }).catch(e => console.error(e, e.stack));
+        .title(`Remove ${getLore(held.spell)}`)
+        .body(`${getLore(held.spell)} ${levelText(held.level)} will be lost. You keep the ${itemName[held.kind].toLowerCase()}.\n\n`)
+        .button("Remove")
+        .button("Back");
+    show(form, player, pick => {
+        if (pick === 1) return itemMenu(player, bench, item);
+        const now = stillHeld(player, bench, item, held);
+        if (!now) return;
+        if (held.kind === "staff") return finishWork(player, bench, convertStaff(now, undefined));
+        writeBook(now);
+        now.setDynamicProperty("mm:br_lore", undefined);
+        finishWork(player, bench, now);
+    });
 }
 
-// Turns Rune Table results into real scrolls, and gives older casters a level and new lore.
+function itemMenu(player, bench, item) {
+    const held = brSpellOn(item);
+    const kind = held?.kind ?? (item.hasTag("mm:staff") ? "staff" : item.typeId === "mm:scroll" ? "scroll" : "book");
+    if (kind === "scroll" && !held) return refuse(player, bench.block, "This scroll is empty. Craft spell scrolls at the Rune Table.");
+    const damage = item.getComponent("minecraft:durability")?.damage ?? 0;
+    const back = () => itemMenu(player, bench, item);
+    const options = [];
+    const form = new ActionFormData().title(listTitle)
+        .body(held ? `${getLore(held.spell)} ${levelText(held.level)} ${itemName[kind]}` : `Empty ${itemName[kind]}`);
+    const add = (text, image, action) => { form.button(text, image); options.push(action); };
+    if (!bench.looksOnly) {
+        if (kind !== "scroll") {
+            const image = kind === "book" ? "add_spell" : held ? "swap_spell_staff" : "add_spell_staff";
+            add(held ? "Swap Spell" : "Add Spell", icon(image), () => scrollMenu(player, bench, item, held, kind));
+        }
+        if (held && brSpells[held.spell].upgrade[held.level + 1] && !(kind === "scroll" && damage > 0))
+            add(`Upgrade to ${levelText(held.level + 1)}`, icon("spell_exp"), () => upgradeMenu(player, bench, item, held));
+        if (held && kind === "staff" && damage > 0)
+            add("Repair", "textures/items/spell_charge", () => repairMenu(player, bench, item, held));
+        if (held && kind !== "scroll") add("Remove Spell", icon("wipe_spells"), () => removeMenu(player, bench, item, held));
+    }
+    if (held) add("Spell Info", icon("research_spell"), () => spellInfoMenu(player, held.spell, held.level, back));
+    if (kind === "staff") add("Design", icon("apply_design_pattern"), () => designStaffMenu(player, item, bench.block, back));
+    if (kind === "book") add("Dye", icon("dye_book"), () => dyeSpellMenu(player, item, bench.block, back));
+    show(form, player, pick => options[pick]?.());
+}
+
+// looksOnly: spell info, dyes and staff designs, for Spell Managers placed before 1.0.23.
+export function openWorkbench(player, block, looksOnly = false) {
+    const equippable = player.getComponent("minecraft:equippable");
+    let item = equippable.getEquipment("Mainhand");
+    if (!item) return refuse(player, block, { translate: "spellcrafter.no_held_item" });
+    if (!item.hasTag("mm:spell_caster") && !item.hasTag("mm:staff"))
+        return refuse(player, block, { translate: "spellcrafter.held_item_invalid" });
+    const updated = modernise(player, item);
+    if (updated) {
+        item = updated.item;
+        equippable.setEquipment("Mainhand", item);
+        updated.giveExtra();
+    }
+    itemMenu(player, { block, typeId: block.typeId, looksOnly }, item);
+}
+
+// Turns Rune Table results into real scrolls, and brings older casters up to date.
 world.afterEvents.playerInventoryItemChange.subscribe(({ itemStack, player, slot }) => {
     if (!itemStack) return;
     const crafted = Object.hasOwn(craftedScrolls, itemStack.typeId) ? craftedScrolls[itemStack.typeId] : undefined;
@@ -126,11 +246,9 @@ world.afterEvents.playerInventoryItemChange.subscribe(({ itemStack, player, slot
     const container = player.getComponent("minecraft:inventory")?.container;
     const item = container?.getItem(slot);
     if (item?.typeId !== itemStack.typeId) return;
-    if (crafted) {
-        container.setItem(slot, makeScroll(crafted));
-        return;
-    }
-    const held = brSpellOn(item);
-    if (held && item.getDynamicProperty("mm:br_lore") !== `${held.spell}:${held.level}`)
-        container.setItem(slot, withBrLevel(item, held, held.level));
+    if (crafted) return container.setItem(slot, makeScroll(crafted));
+    const updated = modernise(player, item);
+    if (!updated) return;
+    container.setItem(slot, updated.item);
+    updated.giveExtra();
 });

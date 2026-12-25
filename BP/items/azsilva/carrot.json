@@ -21,7 +21,7 @@
             },
             "minecraft:use_animation": "eat",
             "mm:restore_mana_on_consume": {
-                "amount": 3
+                "amount": 5
             }
         }
     }

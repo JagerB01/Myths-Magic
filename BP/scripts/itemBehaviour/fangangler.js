@@ -4,12 +4,6 @@ import {
     EntityDamageCause
 } from "@minecraft/server";
 
-function getMaxMana(player) {
-    return player.getDynamicProperty("mm:max_mana")
-}
-function getCurrentMana(player) {
-    return player.getDynamicProperty("mm:mana")
-}
 function clampValue(value, min, max) {
     var newVal = value
     if (newVal > max) newVal = max

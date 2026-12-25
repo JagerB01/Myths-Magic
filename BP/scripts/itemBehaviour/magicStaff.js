@@ -4,11 +4,8 @@ import {
     ItemStack
 } from "@minecraft/server";
 
-import { clampValue, getCurrentMana, getMana, debugMessage, getCooldown, getDurability, updateLore, getCost, getElement, getElementColour, getLore, spellList } from "magicSystem/main.js";
-
-import { payForCast } from "magicSystem/spellcasting.js"
-import { isBrSpell, castBrSpell } from "magicSystem/brMagic.js"
-
+import { getElement } from "magicSystem/main.js";
+import { brSpellOn, castBrSpell } from "magicSystem/brMagic.js"
 
 const usableSpells = [
     "mm:burst",
@@ -60,13 +57,8 @@ world.afterEvents.playerSwingStart.subscribe((e) => {
     if (e.swingSource == "Interact") return;
     const player = e.player;
     const item = e.heldItemStack
-    const dim = player.dimension
-    var loc = player.getHeadLocation()
-    const vd = player.getViewDirection()
     if (!item) return;
     if (!item.getComponent("mm:staff") || !item.hasTag("mm:spell_caster")) return;
-    var cooldownTime = 30
-
 
     if (player.getDynamicProperty("mm:altered") == true) {
         player.runCommand("camerashake add @s 0.25 0.25")
@@ -74,115 +66,27 @@ world.afterEvents.playerSwingStart.subscribe((e) => {
         return
     }
 
-    const spell = item.getDynamicProperty("mm:spell")
-    if (spell == undefined) {
+    const held = brSpellOn(item)
+    if (!held) {
         player.sendMessage("§7§oIt is empty...")
-        dim.playSound("item.spellstaff.fail", loc)
+        player.dimension.playSound("item.spellstaff.fail", player.getHeadLocation())
         return;
     }
-    if (isBrSpell(spell)) {
-        castBrSpell(player, "staff", spell, item.getDynamicProperty("mm:level"))
-        return
-    }
-    var manaCost = getMana(spell)
-    const equipment = player.getComponent("minecraft:equippable")
-    const offHand = equipment.getEquipment("Offhand")
-    if (player.hasTag("novelty:mm:shivering_amulet")) {
-        manaCost = manaCost * 2 / 3
-    } else if (offHand) {
-        if (offHand.hasTag("mm:shivering_amulet")) manaCost = manaCost * 2 / 3
-    }
-    if (getCurrentMana(player) < manaCost) {
-        player.sendMessage("§7§oNot enough mana")
-        dim.playSound("item.spellstaff.fail", loc)
-        if (projectileSpells.includes(spell) || usableSpells.includes(spell)) dim.spawnParticle("minecraft:ice_evaporation_emitter", { x: loc.x + vd.x * (2.5), y: loc.y + vd.y * (2.5), z: loc.z + vd.z * (2.5) })
-        return;
-    } else {
-        var cast = payForCast(player, manaCost)
-        debugMessage(`§7${player.nameTag} used §d${manaCost} Mana§7.`)
-    }
-    // Advancement hook disabled: player.runCommand("scriptevent mm:spellcast_staff")
-    if (offHand) {
-        if (offHand.hasTag("mm:amulet")) {
-            if (player.getGameMode() !== "Creative") {
-                const am_durability = offHand.getComponent("minecraft:durability")
+    castBrSpell(player, "staff", held.spell, held.level, carrySpell)
+})
 
-                if (am_durability.damage + 1 < am_durability.maxDurability) {
-                    am_durability.damage += 1;
-                    equipment.setEquipment("Offhand", offHand)
-                } else {
-                    let core = new ItemStack("mm:amulet_core", 1)
-                    equipment.setEquipment("Offhand", core)
-
-                    player.dimension.playSound(offHand.typeId.replace("mm:", "item.break."), player.location, { volume: 1, pitch: 0.5 })
-
-                }
-            }
-        }
-    }
-
-
-    if (player.getGameMode() !== "Creative") {
-        const equipment = player.getComponent("equippable");
-        const durability = item.getComponent("durability");
-        const unbreaking = item.getComponent("enchantable")?.getEnchantment("unbreaking");
-        const chance = unbreaking ? 1 / (unbreaking.level + 1) : 1;
-
-        let damage = 0;
-        const duraDamage = Math.ceil(getCost(spell) * 0.5);
-        for (let i = 0; i < duraDamage; i++) {
-            if (Math.random() <= chance) damage++;
-        }
-
-        if (damage > 0) {
-            if (durability.damage + damage < durability.maxDurability) {
-                durability.damage += damage;
-                equipment.setEquipment("Mainhand", item);
-            } else {
-                equipment.setEquipment("Mainhand", undefined);
-                player.dimension.playSound("random.break", player.location, { volume: 1, pitch: 1 });
-            }
-        }
-    }
-
-    const cooldownAdd = getCooldown(spell)
-    cooldownTime += cooldownAdd
-    if (player.hasTag("novelty:mm:blazing_amulet")) {
-        cooldownTime = cooldownTime * 2 / 3
-    } else if (offHand) {
-        if (offHand.hasTag("mm:blazing_amulet")) cooldownTime = cooldownTime * 2 / 3
-    } else {
-    }
-    if (player.hasTag("novelty:mm:shivering_amulet")) {
-        cooldownTime = cooldownTime * 4 / 3
-    } else if (offHand) {
-        if (offHand.hasTag("mm:shivering_amulet")) cooldownTime = cooldownTime * 4 / 3
-    }
-    if (player.hasTag("novelty:mm:altered_amulet")) {
-        let hp = player.getComponent("health")
-        if (hp.currentValue - 2 > 0) {
-            hp.setCurrentValue(clampValue(hp.currentValue - 2, 0.1, hp.currentValue))
-        }
-    } else if (offHand) {
-        if (offHand.hasTag("mm:altered_amulet")) {
-            let hp = player.getComponent("health")
-            if (hp.currentValue - 2 > 0) {
-                hp.setCurrentValue(clampValue(hp.currentValue - 2, 0.1, hp.currentValue))
-            }
-        }
-    }
+// Casts at once, or flies along the caster's view until it hits something. resolve(location) runs the spell.
+function carrySpell(player, spell, resolve) {
+    const dim = player.dimension
+    var loc = player.getHeadLocation()
+    const vd = player.getViewDirection()
     var hit = false
     var triggered = false
     var hitLoc = undefined
-    player.dimension.playSound("item.spellstaff.success", loc)
     if (!usableSpells.includes(spell)) {
         const spawnLoc = { x: loc.x + vd.x * (2.5), y: loc.y + vd.y * (2.5), z: loc.z + vd.z * (2.5) }
-        const spellWorked = cast(spell, 3, spawnLoc, true)
-        if (spellWorked == false) {
-            cooldownTime -= getCooldown(spell) * 0.7
-        }
-        triggered = true
-
+        resolve(spawnLoc)
+        return;
     } else {
         for (let i = 0; i < 80; i++) {
             system.runTimeout(() => {
@@ -192,11 +96,8 @@ world.afterEvents.playerSwingStart.subscribe((e) => {
                     if (hit) {
                         if (!hitLoc) hitLoc = particleLoc
                         if (dim.isChunkLoaded(hitLoc) == false) return;
-                        const spellWorked = cast(spell, 3, hitLoc, true)
-                        if (spellWorked == false) {
-                            dim.spawnParticle("minecraft:ice_evaporation_emitter", hitLoc)
-                        }
                         triggered = true
+                        resolve(hitLoc)
                         return;
                     } else {
                         const element = getElement(spell)
@@ -253,10 +154,7 @@ world.afterEvents.playerSwingStart.subscribe((e) => {
             }, i)
         }
     }
-    const cd = item.getComponent("minecraft:cooldown")
-    player.startItemCooldown(cd.cooldownCategory, cooldownTime);
-    return;
-})
+}
 
 
 const passableBlocks = [

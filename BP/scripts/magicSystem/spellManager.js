@@ -1,5 +1,4 @@
 import {
-    system,
     ItemStack
 } from "@minecraft/server";
 
@@ -9,7 +8,7 @@ import {
 
 import {
     convertStaff
-} from "./spellCrafter.js"
+} from "./staffItems.js"
 
 const spellInfo = [
     //
@@ -338,7 +337,7 @@ function makeBody(id) {
         return 0
     } else {
         var bodyText = spell.bio
-        bodyText += "\n\nLevel up this spell to " + spell.level
+        bodyText += "\n\nUpgrade this spell to " + spell.level
         return bodyText
     }
 }
@@ -361,36 +360,27 @@ function getPowerLvl(id) {
     }
 }
 
+import { brSpells } from "./brMagic.js";
+import { getElementColour, getElement, getLore, getElementIcon, levelText } from "./main.js";
 
-import { isBrSpell, brSpells } from "./brMagic.js";
-import { updateLore, getCost, getElementColour, getElement, getLore, getElementIcon } from "./main.js";
-
-function getSpellData(item) {
-    const returnArray = []
-    if (item.typeId == "mm:scroll" || item.getComponent("mm:staff")) {
-        const spellId = item.getDynamicProperty(`mm:spell`);
-        let element = [[spellId], undefined, undefined, undefined]
-        returnArray.push(element)
-
-    } else {
-        for (let i = 0; i < getSpellCount(item); i++) {
-            const spellId = item.getDynamicProperty(`mm:spell_${i + 1}`);
-            const spellLvl = item.getDynamicProperty(`mm:level_${i + 1}`);
-            const spellXp = item.getDynamicProperty(`mm:xp_${i + 1}`);
-            let element = [[spellId], [spellLvl], [spellXp], [i + 1]]
-            returnArray.push(element)
-        }
-    }
-    return returnArray;
-}
-
-function getSpellCount(item) {
-    var count = 0
-    if (item.getDynamicProperty("mm:spell")) count += 1
-    if (item.getDynamicProperty("mm:spell_1")) count += 1
-    if (item.getDynamicProperty("mm:spell_2")) count += 1
-    if (item.getDynamicProperty("mm:spell_3")) count += 1
-    return count
+export function spellInfoMenu(player, spell, level, back) {
+    const data = brSpells[spell], needed = data.bookRune;
+    const perLevel = (list, unit = "") => list.map((value, i) => (i + 1 === level ? "§a" : "§7") + value + unit + "§r").join(" / ");
+    const form = new ActionFormData()
+        .title(`${getLore(spell)} ${levelText(level)}`)
+        .body(makeBody(spell))
+        .divider()
+        .label("Element: " + getElementIcon(getElement(spell)) + " " + getElementColour(getElement(spell)) + getElementText(spell))
+        .label("Type: " + getSpellType(spell))
+        .label("Power Level: " + getPowerLvl(spell))
+        .label("Mana: " + perLevel(data.mana))
+        .label("Cast Time: " + (data.cast.some(seconds => seconds > 0) ? perLevel(data.cast, "s") : "Instant"))
+        .label(`From a Spell Book: also ${needed.count} ${needed.name} per cast`)
+        .label("From a Scroll: instant, no mana");
+    if (!data.tier) form.label("Found only as loot. Cannot be upgraded.");
+    form.button("Back").show(player).then(r => {
+        if (!r.canceled) back();
+    }).catch(e => console.error(e, e.stack));
 }
 
 function getAllPatterns(player, staffId) {
@@ -412,7 +402,7 @@ function getAllPatterns(player, staffId) {
     return array
 }
 
-function designStaffMenu(player, item, block) {
+export function designStaffMenu(player, item, block, back) {
     const designs = getAllPatterns(player, item.typeId)
     if (designs.length == 0) {
         // a dye is only a requirement if the spellbook isnt dyed
@@ -421,8 +411,8 @@ function designStaffMenu(player, item, block) {
         return;
     }
     let dyeBook = new ActionFormData();
-    dyeBook.title("mm:spell_manager_grid_menu")
-    dyeBook.body("Use Design Templates to Customise your staff")
+    dyeBook.title("mm:spell_crafter_grid_menu")
+    dyeBook.body("Choose a Design")
     var buttonArray = []
     for (const dye of designs) {
         if (!item.typeId.includes(dye) && !buttonArray.includes(dye)) {
@@ -435,7 +425,7 @@ function designStaffMenu(player, item, block) {
     }
     dyeBook.show(player).then(r => {
         if (r.canceled) {
-            openStaffMenu(player, item, block)
+            back()
             return;
         } else {
             trimHeldItem(player, item, block, buttonArray[r.selection])
@@ -483,7 +473,7 @@ function getAllDyes(player) {
     return array
 }
 
-function dyeSpellMenu(player, item, block) {
+export function dyeSpellMenu(player, item, block, back) {
     const dyes = getAllDyes(player)
     if (dyes.length == 0 && item.typeId == "mm:spell_book") {
         // a dye is only a requirement if the spellbook isnt dyed
@@ -492,8 +482,8 @@ function dyeSpellMenu(player, item, block) {
         return;
     }
     let dyeBook = new ActionFormData();
-    dyeBook.title("mm:spell_manager_grid_menu")
-    dyeBook.body("Use dyes to colour your Spell Book")
+    dyeBook.title("mm:spell_crafter_grid_menu")
+    dyeBook.body("Choose a Dye")
     var buttonArray = []
     if (item.typeId !== "mm:spell_book") {
         dyeBook.button({ translate: "spell_manager.remove_dye" }, "textures/items/magic_book")
@@ -507,7 +497,7 @@ function dyeSpellMenu(player, item, block) {
     }
     dyeBook.show(player).then(r => {
         if (r.canceled) {
-            openBookMenu(player, item, block)
+            back()
             return;
         } else {
             dyeHeldItem(player, item, block, buttonArray[r.selection])
@@ -558,309 +548,3 @@ function dyeHeldItem(player, item, block, colour) {
     copyProperties(newBook, item)
     equippable.setEquipment("Mainhand", newBook)
 }
-
-
-function researchResult(player, item, block, choice) {
-    let research = new ActionFormData();
-    choice = `${choice}`
-    const elementText = getElementIcon(getElement(choice)) + " " + getElementColour(getElement(choice)) + getElementText(choice)
-    research.title(getLore(choice))
-    research.body(makeBody(choice))
-    research.divider()
-    research.label("Element: " + elementText)
-    research.divider()
-    research.label("Cost: " + (isBrSpell(choice) ? brSpells[choice].mana.join(" / ") + " (level I / II / III)" : getCost(choice)))
-    research.divider()
-    research.label("Classification: " + getSpellType(choice))
-    research.divider()
-    research.label("Power Level: " + getPowerLvl(choice))
-    research.divider()
-    research.button("Exit")
-    research.show(player).then(r => {
-        if (r.canceled) {
-            return;
-        } else {
-            if (item.typeId == "mm:scroll") {
-                return;
-            } else if (item.getComponent("mm:staff")) {
-                openStaffMenu(player, item, block)
-            } else {
-                researchSpell(player, item, block)
-            }
-            return;
-        }
-    }).catch(e => {
-        console.error(e, e.stack);
-    });
-}
-function researchSpell(player, item, block) {
-    const spellInfo = getSpellData(item)
-    let researchChoice = new ActionFormData();
-    researchChoice.title("mm:spell_manager_stack_menu")
-    researchChoice.body("Select one of your spells to learn what it does.")
-    var buttonArray = []
-    for (const spell of spellInfo) {
-        if (buttonArray.includes(spell[0])) continue;
-        const spellName = getLore(`${spell[0]}`)
-        buttonArray.push(spell[0])
-        researchChoice.button(spellName, "textures/ui/form/spell/spell_" + spellName.toLowerCase().replace(" ",""))
-    }
-
-    researchChoice.show(player).then(r => {
-        if (r.canceled) {
-            if (item.typeId == "mm:scroll") {
-                return;
-            } else if (item.getComponent("mm:staff")) {
-                openStaffMenu(player, item, block)
-            } else {
-                openBookMenu(player, item, block)
-            }
-            return;
-        } else {
-            const choice = buttonArray[r.selection]
-            researchResult(player, item, block, choice)
-        }
-    }).catch(e => {
-        console.error(e, e.stack);
-    });
-}
-
-function reorderSpells(player, item, block) {
-    const spellInfo = getSpellData(item)
-    let researchChoice = new ActionFormData();
-    researchChoice.title("mm:spell_manager_stack_menu")
-    researchChoice.body("Select two spells to swap their order.")
-    var buttonArray = []
-    for (const spell of spellInfo) {
-        if (buttonArray.includes(spell[0])) continue;
-        const spellName = getLore(`${spell[0]}`)
-        buttonArray.push(spell[0])
-        researchChoice.button(spellName, "textures/ui/form/spell/spell_" + spellName.toLowerCase().replace(" ",""))
-    }
-
-    researchChoice.show(player).then(r => {
-        if (r.canceled) {
-
-            openBookMenu(player, item, block)
-
-            return;
-        } else {
-            const choice = [buttonArray[r.selection], r.selection]
-            reorderSpells2(player, item, block, choice)
-        }
-    }).catch(e => {
-        console.error(e, e.stack);
-    });
-}
-
-function reorderSpells2(player, item, block, firstchoice) {
-    const spellInfo = getSpellData(item)
-    let researchChoice = new ActionFormData();
-    researchChoice.title("mm:spell_manager_stack_menu")
-    researchChoice.body("Select two spells to swap their order.")
-    var buttonArray = []
-    for (const spell of spellInfo) {
-        if (buttonArray.includes(spell[0])) continue;
-        const spellName = getLore(`${spell[0]}`)
-        buttonArray.push(spell[0])
-        researchChoice.button(spellName, "textures/ui/form/spell/spell_" + spellName.toLowerCase().replace(" ",""))
-    }
-    if (buttonArray.length == 0) {
-        return;
-    }
-
-    researchChoice.show(player).then(r => {
-        if (r.canceled) {
-
-            openBookMenu(player, item, block)
-
-            return;
-        } else {
-            const choice = [buttonArray[r.selection], r.selection]
-            if (`${firstchoice[0]}` == `${choice[0]}`) {
-                player.sendMessage({ translate: "spell_manager.same_spell" })
-                block.dimension.playSound("close.bamboo_wood_trapdoor", block.location, { volume: 1, pitch: 0.5 })
-                return;
-            };
-            swapSpellSlots(player, item, block, firstchoice, choice)
-            block.dimension.playSound("close.bamboo_wood_trapdoor", block.location, { volume: 1, pitch: 1.5 })
-        }
-    }).catch(e => {
-        console.error(e, e.stack);
-    });
-}
-
-function swapSpellSlots(player, item, block, choice1, choice2) {
-    const equippable = player.getComponent("minecraft:equippable");
-    if (equippable.getEquipment("Mainhand").typeId !== item.typeId) return;
-    var primarySpell = item.getDynamicProperty(`mm:spell_${choice1[1] + 1}`)
-    var primaryExp = item.getDynamicProperty(`mm:xp_${choice1[1] + 1}`)
-    var primaryLvl = item.getDynamicProperty(`mm:level_${choice1[1] + 1}`)
-    var secondarySpell = item.getDynamicProperty(`mm:spell_${choice2[1] + 1}`)
-    var secondaryExp = item.getDynamicProperty(`mm:xp_${choice2[1] + 1}`)
-    var secondaryLvl = item.getDynamicProperty(`mm:level_${choice2[1] + 1}`)
-
-    item.setDynamicProperty(`mm:spell_${choice1[1] + 1}`, secondarySpell)
-    item.setDynamicProperty(`mm:xp_${choice1[1] + 1}`, secondaryExp)
-    item.setDynamicProperty(`mm:level_${choice1[1] + 1}`, secondaryLvl)
-    item.setDynamicProperty(`mm:spell_${choice2[1] + 1}`, primarySpell)
-    item.setDynamicProperty(`mm:xp_${choice2[1] + 1}`, primaryExp)
-    item.setDynamicProperty(`mm:level_${choice2[1] + 1}`, primaryLvl)
-    updateLore(item)
-    equippable.setEquipment("Mainhand", item)
-}
-
-function openBookMenu(player, item, block) {
-    const buttonIndex = []
-    const spellCount = getSpellCount(item)
-    let spellBookForm = new ActionFormData();
-    spellBookForm.title("mm:spell_manager_stack_menu")
-    spellBookForm.body("Manage your Spell Book here")
-    if (spellCount >= 1) {
-        buttonIndex.push("ResearchSpell")
-        spellBookForm.button("Research", "textures/ui/form/research_spell")
-
-    }
-    if (spellCount >= 2) {
-        buttonIndex.push("OrderSpell")
-        spellBookForm.button("Re-Order", "textures/ui/form/order_spell")
-    }
-    if (spellCount >= 0) {
-        buttonIndex.push("DyeBook")
-        spellBookForm.button("Apply Dye", "textures/ui/form/dye_book")
-    }
-
-    spellBookForm.show(player).then(r => {
-        if (r.canceled) {
-            return;
-        } else {
-            switch (buttonIndex[r.selection]) {
-                case "ResearchSpell":
-                    researchSpell(player, item, block)
-                    return;
-                case "OrderSpell":
-                    reorderSpells(player, item, block);
-                    return;
-                case "DyeBook":
-                    dyeSpellMenu(player, item, block)
-                    return;
-                default:
-
-            }
-        }
-    }).catch(e => {
-        console.error(e, e.stack);
-    });
-
-}
-
-function openScrollMenu(player, item, block) {
-    const buttonIndex = []
-    const spellCount = getSpellCount(item)
-    let scrollForm = new ActionFormData();
-    scrollForm.title("mm:spell_manager_stack_menu")
-    scrollForm.body("Manage your Scroll here")
-    if (spellCount >= 1) {
-        buttonIndex.push("ResearchSpell")
-        scrollForm.button("Research", "textures/ui/form/research_spell")
-
-    }
-
-    scrollForm.show(player).then(r => {
-        if (r.canceled) {
-            return;
-        } else {
-            switch (buttonIndex[r.selection]) {
-                case "ResearchSpell":
-                    researchSpell(player, item, block)
-                    return;
-                default:
-            }
-        }
-    }).catch(e => {
-        console.error(e, e.stack);
-    });
-
-}
-
-function openStaffMenu(player, item, block) {
-    const buttonIndex = []
-    const spellCount = getSpellCount(item)
-    let spellBookForm = new ActionFormData();
-    spellBookForm.title("mm:spell_manager_stack_menu")
-    spellBookForm.body("Manage your Staff here")
-    if (spellCount >= 1) {
-        buttonIndex.push("ResearchSpell")
-        spellBookForm.button("Research", "textures/ui/form/research_spell")
-
-    }
-    if (spellCount >= 0) {
-        buttonIndex.push("DesignStaff")
-        spellBookForm.button("Design", "textures/ui/form/apply_design_pattern")
-    }
-
-    spellBookForm.show(player).then(r => {
-        if (r.canceled) {
-            return;
-        } else {
-            switch (buttonIndex[r.selection]) {
-                case "ResearchSpell":
-                    researchSpell(player, item, block)
-                    return;
-                case "DesignStaff":
-                    designStaffMenu(player, item, block)
-                    return;
-                default:
-
-            }
-        }
-    }).catch(e => {
-        console.error(e, e.stack);
-    });
-
-}
-
-function openPage(player, item, block) {
-    if (item.typeId == "mm:scroll") {
-        if (getSpellCount(item) <= 0) {
-            player.sendMessage({ translate: "spell_manager.empty_scroll" })
-            block.dimension.playSound("close.bamboo_wood_trapdoor", block.location, { volume: 1, pitch: 0.5 })
-            return;
-        } else {
-            openScrollMenu(player, item, block)
-        }
-    } else if (item.getComponent("mm:staff")) {
-        openStaffMenu(player, item, block)
-    } else {
-        openBookMenu(player, item, block)
-    }
-}
-
-
-system.beforeEvents.startup.subscribe((event) => {
-    event.blockComponentRegistry.registerCustomComponent("mm:spell_manager", {
-        onPlayerInteract(e) {
-            const player = e.player;
-            const block = e.block;
-
-            const item = player.getComponent("minecraft:equippable").getEquipmentSlot("Mainhand").getItem();
-
-            if (!item) {
-                player.sendMessage({ translate: "spell_manager.no_held_item" })
-                block.dimension.playSound("close.bamboo_wood_trapdoor", block.location, { volume: 1, pitch: 0.5 })
-                return;
-            }
-            if (!item.hasTag("mm:spell_caster") && !item.getComponent("mm:staff")) {
-                player.sendMessage({ translate: "spell_manager.held_item_invalid" })
-                block.dimension.playSound("close.bamboo_wood_trapdoor", block.location, { volume: 1, pitch: 0.5 })
-                return;
-
-            }
-
-
-
-            openPage(player, item, block)
-
-        }
-    })
-})

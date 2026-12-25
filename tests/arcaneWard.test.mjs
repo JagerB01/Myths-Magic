@@ -37,23 +37,21 @@ const server = `
         }
     };
 `;
-const magic = `
-    export const getCurrentMana = p => p.mana, getMaxMana = () => 20,
-        getCost = () => 12, getMana = () => 6, getCooldown = () => 10,
-        debugMessage = () => {}, getDurability = () => 1,
-        clampValue=0, updateLore=0, getElement=0, getElementColour=0, getLore=0, spellList=0, getElementIcon=0, levelText=0;
-`;
 const mocks = {
-    "@minecraft/server": server, "./main.js": magic, "main.js": "export const sendNotification = 0",
-    "./magicTriggered.js": "export const runSpell = (_, id) => ({fail:false, noop:null})[id]"
+    "@minecraft/server": server, "./brMagic.js": "export const brMana = () => undefined, spendBrMana = 0, hasAmulet = 0"
 };
 registerHooks({resolve(name, context, next) {
     if (!Object.hasOwn(mocks, name)) return next(name, context);
     return {shortCircuit:true, url:"data:text/javascript," + encodeURIComponent(mocks[name])};
 }});
 const {world, system} = await import("@minecraft/server");
-const {installArcaneWard, syncWard, channelWard} = await import("../BP/scripts/magicSystem/arcaneWard.js");
-const {payForCast} = await import("../BP/scripts/magicSystem/spellcasting.js");
+const {installArcaneWard, syncWard, channelWard, beginWardCast} = await import("../BP/scripts/magicSystem/arcaneWard.js");
+// Pays, casts and settles as brMagic.js does. "fail" returns half, "noop" keeps the cost but gives no ward.
+const payForCast = (p, cost, count = 1) => {
+    const settle = beginWardCast(p, cost, count);
+    p.mana -= cost;
+    return id => settle?.(id === "ok", id === "fail" ? cost / 2 / count : 0);
+};
 await import("../BP/scripts/magicSystem/mana.js");
 installArcaneWard();
 const components = {};
@@ -103,7 +101,6 @@ test("mixed pieces, regen, cap changes and independent players", () => {
     a.pieces = 2;
     world.getAllPlayers = () => [a];
     system.intervals[0]();
-    assert.ok(Math.abs(a.mana - 0.2)<1e-9);
     assert.equal(state(a).current,0);
     channelWard(a,12);
     assert.equal(state(a).current,10);
@@ -116,28 +113,17 @@ test("mixed pieces, regen, cap changes and independent players", () => {
     assert.equal(hit(b,50),50);
 });
 
-test("discounted book, partial refunds, failed, free and cancelled spells", () => {
+test("partial refunds, failed, free and cancelled spells", () => {
     const p = player("book");
-    p.hasTag = tag => tag === "novelty:mm:shivering_amulet";
-    const itemStack = {
-        getDynamicProperty: key => ({"mm:spell_1":"ok","mm:spell_2":"fail"})[key],
-        getComponent: () => ({cooldownCategory:"spell"})
-    };
-    p.getItemCooldown = () => 50;
-    const use = () => components["mm:magic_book"].onUse({source:p,itemStack});
-    use();
-    assert.equal(p.mana,12);
-    system.advance(2);
-    assert.equal(p.mana,14);
-    assert.equal(state(p).current,6);
+    payForCast(p,8)("ok");
+    assert.equal(state(p).current,8);
     const expiry = state(p).expires;
+    system.advance(2);
     payForCast(p,4)("fail");
     payForCast(p,0)("ok");
     payForCast(p,2)("noop");
     payForCast(p,2); // staff that never resolves
-    p.mana = 0;
-    use();
-    assert.equal(state(p).current,6);
+    assert.equal(state(p).current,8);
     assert.equal(state(p).expires,expiry);
 });
 
@@ -213,7 +199,6 @@ test("failed book never charges even if the original refund is partial", () => {
     const p = player("failure");
     const cast = payForCast(p, 12, 3);
     for (let i = 0; i < 3; i++) cast("fail");
-    assert.equal(p.mana, 14);
     assert.equal(state(p).current, 0);
     assert.equal(state(p).expires, 0);
 });

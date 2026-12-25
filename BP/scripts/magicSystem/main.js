@@ -49,49 +49,37 @@ export const spellData = [
         id: "mm:swap",
         lore: "Swap",
         element: "mana",
-        durabilityCost: 2,
-        manaCost: 7,
-        cooldownAdd: 60
+        durabilityCost: 2
     },
     {
         id: "mm:teleport",
         lore: "Teleport",
         element: "mana",
-        durabilityCost: 2,
-        manaCost: 8,
-        cooldownAdd: 20
+        durabilityCost: 2
     },
     {
         id: "mm:siphoning",
         lore: "Siphoning",
         element: "mana",
-        durabilityCost: 1,
-        manaCost: 7,
-        cooldownAdd: 40
+        durabilityCost: 1
     },
     {
         id: "mm:shadow",
         lore: "Shadow",
         element: "mana",
-        durabilityCost: 2,
-        manaCost: 6,
-        cooldownAdd: 5
+        durabilityCost: 2
     },
     {
         id: "mm:purify",
         lore: "Purify",
         element: "mana",
-        durabilityCost: 1,
-        manaCost: 6,
-        cooldownAdd: 20
+        durabilityCost: 1
     },
     {
         id: "mm:imprison",
         lore: "Imprison",
         element: "mana",
-        durabilityCost: 4,
-        manaCost: 9,
-        cooldownAdd: 40
+        durabilityCost: 4
     },
     //
     //ICE SPELLS
@@ -100,41 +88,31 @@ export const spellData = [
         id: "mm:glaciate",
         lore: "Glaciate",
         element: "ice",
-        durabilityCost: 2,
-        manaCost: 7,
-        cooldownAdd: 30
+        durabilityCost: 2
     },
     {
         id: "mm:chilling",
         lore: "Chilling",
         element: "ice",
-        durabilityCost: 2,
-        manaCost: 4,
-        cooldownAdd: 30
+        durabilityCost: 2
     },
     {
         id: "mm:icicle",
         lore: "Icicle",
         element: "ice",
-        durabilityCost: 3,
-        manaCost: 5,
-        cooldownAdd: 30
+        durabilityCost: 3
     },
     {
         id: "mm:snowflake",
         lore: "Snowflake",
         element: "ice",
-        durabilityCost: 1,
-        manaCost: 4,
-        cooldownAdd: 60
+        durabilityCost: 1
     },
     {
         id: "mm:snowball",
         lore: "Snowball",
         element: "ice",
-        durabilityCost: 4,
-        manaCost: 7,
-        cooldownAdd: 10
+        durabilityCost: 4
     },
     //
     //AIR SPELLS
@@ -143,49 +121,37 @@ export const spellData = [
         id: "mm:launch",
         lore: "Launch",
         element: "air",
-        durabilityCost: 1,
-        manaCost: 5,
-        cooldownAdd: 20
+        durabilityCost: 1
     },
     {
         id: "mm:dash",
         lore: "Dash",
         element: "air",
-        durabilityCost: 1,
-        manaCost: 2,
-        cooldownAdd: 0
+        durabilityCost: 1
     },
     {
         id: "mm:supersonic",
         lore: "Supersonic",
         element: "air",
-        durabilityCost: 2,
-        manaCost: 4,
-        cooldownAdd: 0
+        durabilityCost: 2
     },
     {
         id: "mm:retrieval",
         lore: "Retrieval",
         element: "air",
-        durabilityCost: 1,
-        manaCost: 4,
-        cooldownAdd: 0
+        durabilityCost: 1
     },
     {
         id: "mm:hurricane",
         lore: "Hurricane",
         element: "air",
-        durabilityCost: 4,
-        manaCost: 10,
-        cooldownAdd: 40
+        durabilityCost: 4
     },
     {
         id: "mm:cloudsurf",
         lore: "Cloud Surf",
         element: "air",
-        durabilityCost: 4,
-        manaCost: 7,
-        cooldownAdd: 40
+        durabilityCost: 4
     },
     //
     //FIRE SPELLS
@@ -194,49 +160,37 @@ export const spellData = [
         id: "mm:cauterise",
         lore: "Cauterise",
         element: "fire",
-        durabilityCost: 1,
-        manaCost: 6,
-        cooldownAdd: 20
+        durabilityCost: 1
     },
     {
         id: "mm:overheat",
         lore: "Overheat",
         element: "fire",
-        durabilityCost: 2,
-        manaCost: 5,
-        cooldownAdd: 60
+        durabilityCost: 2
     },
     {
         id: "mm:burst",
         lore: "Burst",
         element: "fire",
-        durabilityCost: 3,
-        manaCost: 7,
-        cooldownAdd: 40
+        durabilityCost: 3
     },
     {
         id: "mm:hellfire",
         lore: "Hellfire",
         element: "fire",
-        durabilityCost: 3,
-        manaCost: 9,
-        cooldownAdd: 5
+        durabilityCost: 3
     },
     {
         id: "mm:guardian",
         lore: "Guardian",
         element: "fire",
-        durabilityCost: 2,
-        manaCost: 7,
-        cooldownAdd: 15
+        durabilityCost: 2
     },
     {
         id: "mm:cluster",
         lore: "Cluster",
         element: "fire",
-        durabilityCost: 3,
-        manaCost: 8,
-        cooldownAdd: 30
+        durabilityCost: 3
     },
     //
     //EARTH SPELLS
@@ -245,49 +199,37 @@ export const spellData = [
         id: "mm:terraform",
         lore: "Terraform",
         element: "earth",
-        durabilityCost: 3,
-        manaCost: 5,
-        cooldownAdd: 0
+        durabilityCost: 3
     },
     {
         id: "mm:roots",
         lore: "Roots",
         element: "earth",
-        durabilityCost: 1,
-        manaCost: 5,
-        cooldownAdd: 60
+        durabilityCost: 1
     },
     {
         id: "mm:quake",
         lore: "Quake",
         element: "earth",
-        durabilityCost: 4,
-        manaCost: 9,
-        cooldownAdd: 30
+        durabilityCost: 4
     },
     {
         id: "mm:toxic",
         lore: "Toxic",
         element: "earth",
-        durabilityCost: 2,
-        manaCost: 6,
-        cooldownAdd: 0
+        durabilityCost: 2
     },
     {
         id: "mm:meteor",
         lore: "Meteor",
         element: "earth",
-        durabilityCost: 3,
-        manaCost: 6,
-        cooldownAdd: 40
+        durabilityCost: 3
     },
     {
         id: "mm:entangle",
         lore: "Entangle",
         element: "earth",
-        durabilityCost: 1,
-        manaCost: 5,
-        cooldownAdd: 10
+        durabilityCost: 1
     },
     //
     //ELECTRIC SPELLS
@@ -296,33 +238,25 @@ export const spellData = [
         id: "mm:bolt",
         lore: "Bolt",
         element: "electric",
-        durabilityCost: 1,
-        manaCost: 3,
-        cooldownAdd: 0
+        durabilityCost: 1
     },
     {
         id: "mm:overclock",
         lore: "Overclock",
         element: "electric",
-        durabilityCost: 1,
-        manaCost: 5,
-        cooldownAdd: 40
+        durabilityCost: 1
     },
     {
         id: "mm:spark",
         lore: "Spark",
         element: "electric",
-        durabilityCost: 2,
-        manaCost: 5,
-        cooldownAdd: 0
+        durabilityCost: 2
     },
     {
         id: "mm:thunderbolt",
         lore: "Thunderbolt",
         element: "electric",
-        durabilityCost: 2,
-        manaCost: 7,
-        cooldownAdd: 40
+        durabilityCost: 2
     }
 ]
 
@@ -336,15 +270,6 @@ export function debugMessage(string) {
     }
 }
 
-//returns manacost of a spell
-export function getMana(id) {
-    const spell = spellData.find(lookup => lookup.id === id);
-    if (spell == undefined) {
-        return 0
-    } else {
-        return spell.manaCost
-    }
-}
 //returns element of a spell
 export function getElement(id) {
     const spell = spellData.find(lookup => lookup.id === id);
@@ -392,26 +317,6 @@ export function levelText(value) {
     return "?"
 }
 
-//returns cooldown duration
-export function preventDupe(id) {
-    const spell = spellData.find(lookup => lookup.id === id);
-    if (spell == undefined) {
-        return false
-    } else {
-        return spell.cannotDupe
-    }
-}
-
-//returns cooldown duration
-export function getCooldown(id) {
-    const spell = spellData.find(lookup => lookup.id === id);
-    if (spell == undefined) {
-        return 0
-    } else {
-        return spell.cooldownAdd
-    }
-}
-
 //returns durability consumption
 export function getDurability(id) {
     const spell = spellData.find(lookup => lookup.id === id);
@@ -429,14 +334,6 @@ export function clampValue(value, min, max) {
     if (newVal > max) newVal = max
     if (newVal < min) newVal = min
     return newVal
-}
-
-//gets mana
-export function getMaxMana(player) {
-    return player.getDynamicProperty("mm:max_mana")
-}
-export function getCurrentMana(player) {
-    return player.getDynamicProperty("mm:mana")
 }
 
 //vector bullshit pt1
@@ -485,65 +382,12 @@ export function protEnchantLvl(player, array) {
     return protLvl
 }
 
-//returns the spell of a combined spellbook or spellscroll
-export function getCost(spell1, spell2, spell3) {
-    var manaCost = 0
-    var divBy = 0
-    if (spell1 !== undefined && (spell2 !== undefined || spell3 !== undefined)) {
-        manaCost += getMana(spell1) + 4
-        divBy += 1
-    } else if (spell1 !== undefined && (spell2 == undefined && spell3 == undefined)) {
-        manaCost = getMana(spell1)
-    }
-    if (spell2 !== undefined) {
-        manaCost += getMana(spell2) + 5
-        if (spell3 !== undefined) {
-            manaCost += getMana(spell3) + 7
-        } else {
-            manaCost += 7
-        }
-        divBy += 2
-    }
-    if (divBy > 1) {
-        manaCost = manaCost / divBy
-    }
-    manaCost = Math.round(manaCost * 100) / 100
-    return manaCost
-}
-
-import { isBrSpell, brLore } from "./brMagic.js";
+import { brSpellOn, brLore } from "./brMagic.js";
 
 //updates a spellbooks lore
 export function updateLore(book) {
-    var loreArray = []
-    const spell1 = book.getDynamicProperty("mm:spell_1")
-    const spell2 = book.getDynamicProperty("mm:spell_2")
-    const spell3 = book.getDynamicProperty("mm:spell_3")
-
-    if (isBrSpell(spell1) && !spell2 && !spell3) {
-        book.setLore(brLore("book", spell1, book.getDynamicProperty("mm:level_1")))
-        return
-    }
-    loreArray.push("§8§o" + getCost(spell1, spell2, spell3) + " Mana§r")
-    if (spell1 !== undefined) {
-        var level1 = 0
-        level1 += book.getDynamicProperty("mm:level_1")
-        loreArray.push(getElementIcon(getElement(spell1)) + " " + getElementColour(getElement(spell1)) + getLore(spell1) + " " + levelText(level1))
-
-    }
-    if (spell2 !== undefined) {
-        var level2 = 0
-        level2 += book.getDynamicProperty("mm:level_2")
-        loreArray.push(getElementIcon(getElement(spell2)) + " " + getElementColour(getElement(spell2)) + getLore(spell2) + " " + levelText(level2))
-
-    }
-    if (spell3 !== undefined) {
-        var level3 = 0
-        level3 += book.getDynamicProperty("mm:level_3")
-        loreArray.push(getElementIcon(getElement(spell3)) + " " + getElementColour(getElement(spell3)) + getLore(spell3) + " " + levelText(level3))
-
-    }
-    book.setLore(loreArray)
+    const held = brSpellOn(book)
+    book.setLore(held ? brLore("book", held.spell, held.level) : [])
 }
 
 //applies elemental damage
@@ -644,4 +488,3 @@ import "./magicTriggered.js";
 import "./spellCrafter.js";
 import "./brCrafter.js";
 import "./spellManager.js";
-import "./spellCrafterScrolls.js";
