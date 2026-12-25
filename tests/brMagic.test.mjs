@@ -338,7 +338,7 @@ test("every craftable spell upgrades to its last level with the right scrolls an
 test("scroll crafting, upgrades and Booze bottles are reported once to MineScape", async () => {
     const sent = () => system.sent.splice(0).map(m => { assert.equal(m.playerId, p.id); return [m.action, m.id]; });
     for (const [item, id] of Object.entries(craftedScrolls)) {
-        p = player(); sent();
+        p = player(); system.sent.length = 0;
         give(0, item); system.advance(5);
         assert.deepEqual(sent(), [["scroll_craft", `5fs_br:${brSpells[id].tier}_scroll`]]);
         p.container.setItem(5, p.container.getItem(0)); p.container.setItem(0); system.advance(5);
@@ -351,7 +351,7 @@ test("scroll crafting, upgrades and Booze bottles are reported once to MineScape
         await craft(block(), "Upgrade to II", "Upgrade");
         assert.deepEqual(sent(), [["spell_upgrade", brSpells[id].upgrade[2].id]]);
     }
-    p = player(); p.mode = "Creative"; sent();
+    p = player(); p.mode = "Creative"; system.sent.length = 0;
     give(0, "mm:dash_scroll"); await craft(block(), "Upgrade to II", "Upgrade");
     assert.deepEqual(sent(), []);
 
