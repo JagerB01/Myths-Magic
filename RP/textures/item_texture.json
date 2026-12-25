@@ -50,9 +50,6 @@
     "mystery_scroll": {
       "textures": "textures/items/spells/mystery_scroll"
     },
-    "blank_scroll": {
-      "textures": "textures/items/spells/blank_scroll"
-    },
     "creative_scroll": {
       "textures": "textures/items/spells/creative_scroll"
     },

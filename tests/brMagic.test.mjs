@@ -37,7 +37,7 @@ export class ItemStack {
   setLore(l = []) { this.lore = l; } getLore() { return this.lore; }
   getComponent(n) { n = n.replace("minecraft:", ""); const item = this;
     if (n === "durability") return maxDamage(this.typeId) ? { get damage() { return item.damage; }, set damage(v) { if (v < 0) throw Error("bad damage"); item.damage = v; }, maxDurability: maxDamage(this.typeId) } : undefined;
-    if (n === "enchantable") return { getEnchantments: () => item.ench, getEnchantment: () => undefined, canAddEnchantment: () => true, addEnchantment: e => item.ench.push(e) };
+    if (n === "enchantable") return { getEnchantments: () => item.ench, getEnchantment: () => undefined, canAddEnchantment: () => true, addEnchantment: e => item.ench.push(e), removeEnchantment: id => { item.ench = item.ench.filter(e => e.type.id !== id); } };
     if (n === "mm:staff") return this.typeId.startsWith("mm:staff") ? {} : undefined;
     if (n === "cooldown") return { cooldownCategory: "spell" }; } }
 const stub = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => "" : k === Symbol.iterator ? function* () {} : k === "then" ? undefined : stub, apply: () => stub, construct: () => stub });
@@ -435,4 +435,19 @@ test("Snowflake drains BR mana by level and stops at zero", () => {
         drain();
         assert.ok(!p.tags.has("mm:snowflake_active"));
     }
+});
+
+test("staffs are named for their spell, keep a chosen name, and lose Mending", async () => {
+    const { convertStaff, nameStaff, removeMending } = await import(root + "magicSystem/staffItems.js");
+    const staff = convertStaff(new ItemStack("mm:staff"), "mm:dash", undefined, 1);
+    assert.equal(staff.nameTag, "§r§eStaff of Dash");
+    assert.equal(convertStaff(staff, "mm:burst", undefined, 1).nameTag, "§r§eStaff of Burst");
+    assert.equal(convertStaff(staff, undefined).nameTag, undefined);
+    staff.nameTag = "Old Faithful";
+    assert.equal(nameStaff(staff), false);
+    assert.equal(convertStaff(staff, "mm:burst", undefined, 1).nameTag, "Old Faithful");
+    staff.ench = [{ type: { id: "mending" }, level: 1 }, { type: { id: "unbreaking" }, level: 3 }];
+    assert.equal(removeMending(staff), true);
+    assert.deepEqual(staff.ench.map(e => e.type.id), ["unbreaking"]);
+    assert.equal(removeMending(staff), false);
 });

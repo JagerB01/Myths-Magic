@@ -1,6 +1,6 @@
 // Turns a staff into the item for its spell and design, keeping its data, enchantments and wear.
 import { ItemStack } from "@minecraft/server";
-import { getElement } from "./main.js";
+import { getElement, getLore } from "./main.js";
 import { isBrSpell, brLevel, brLore } from "./brMagic.js";
 
 export const staffDesigns = [
@@ -19,6 +19,26 @@ export const staffDesigns = [
     "twilight",
     "twisted"
 ]
+
+// "Staff of X". A name the player chose in an anvil is left alone. Returns true if the item changed.
+export function nameStaff(item) {
+    const given = item.getDynamicProperty("mm:auto_name")
+    if (item.nameTag && item.nameTag !== given) return false
+    const spell = item.getDynamicProperty("mm:spell")
+    const name = spell ? `§r§eStaff of ${getLore(spell)}` : undefined
+    if (item.nameTag === name) return false
+    item.nameTag = name
+    item.setDynamicProperty("mm:auto_name", name)
+    return true
+}
+
+// Staffs cannot have Mending. Returns true if it was removed.
+export function removeMending(item) {
+    const enchantable = item.getComponent("enchantable")
+    if (!enchantable?.getEnchantments().some(e => String(e.type?.id ?? e.type).endsWith("mending"))) return false
+    enchantable.removeEnchantment("mending")
+    return true
+}
 
 function getColour(trim) {
     if (trim == "magistrate") return "§4"
@@ -68,6 +88,9 @@ export function convertStaff(item, spell, newTrim, level) {
     }
     newItem.getComponent("durability").damage = item.getComponent("durability").damage
     if (item.nameTag) newItem.nameTag = item.nameTag
+
+    nameStaff(newItem)
+    removeMending(newItem)
 
     newItem.lockMode = item.lockMode
     newItem.keepOnDeath = item.keepOnDeath

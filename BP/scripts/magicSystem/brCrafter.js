@@ -2,7 +2,7 @@
 import { world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { getLore, levelText, updateLore } from "./main.js";
-import { convertStaff } from "./staffItems.js";
+import { convertStaff, nameStaff, removeMending } from "./staffItems.js";
 import { spellInfoMenu, dyeSpellMenu, designStaffMenu } from "./spellManager.js";
 import { brSpells, brSpellOn, brLore, brLevel, bookSpells, countItem, takeItem, fullScrolls, craftedScrolls, makeScroll } from "./brMagic.js";
 
@@ -238,17 +238,37 @@ export function openWorkbench(player, block, looksOnly = false) {
     itemMenu(player, { block, typeId: block.typeId, looksOnly }, item);
 }
 
+// Applies the staff rules to a staff that was made or enchanted elsewhere. Returns true if it changed.
+function tidyStaff(player, item) {
+    if (!item?.hasTag("mm:staff")) return false;
+    const mended = removeMending(item);
+    if (mended) player.sendMessage("§7§oMending does not work on staffs.");
+    return nameStaff(item) || mended;
+}
+
 // Turns Rune Table results into real scrolls, and brings older casters up to date.
 world.afterEvents.playerInventoryItemChange.subscribe(({ itemStack, player, slot }) => {
     if (!itemStack) return;
     const crafted = Object.hasOwn(craftedScrolls, itemStack.typeId) ? craftedScrolls[itemStack.typeId] : undefined;
-    if (!crafted && !brSpellOn(itemStack)) return;
+    if (!crafted && !brSpellOn(itemStack) && !itemStack.hasTag("mm:staff")) return;
     const container = player.getComponent("minecraft:inventory")?.container;
-    const item = container?.getItem(slot);
+    let item = container?.getItem(slot);
     if (item?.typeId !== itemStack.typeId) return;
     if (crafted) return container.setItem(slot, makeScroll(crafted));
     const updated = modernise(player, item);
-    if (!updated) return;
-    container.setItem(slot, updated.item);
-    updated.giveExtra();
+    if (updated) item = updated.item;
+    const tidied = tidyStaff(player, item);
+    if (!updated && !tidied) return;
+    container.setItem(slot, item);
+    updated?.giveExtra();
+});
+
+// Staffs already carried when the player joins do not raise the event above.
+world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+    if (!initialSpawn) return;
+    const container = player.getComponent("minecraft:inventory")?.container;
+    for (let slot = 0; container && slot < container.size; slot++) {
+        const item = container.getItem(slot);
+        if (tidyStaff(player, item)) container.setItem(slot, item);
+    }
 });
