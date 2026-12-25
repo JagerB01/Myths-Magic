@@ -10,6 +10,7 @@ import {
 
 
 import { getLore, spellList } from "./main.js";
+import { isBrSpell } from "./brMagic.js";
 
 const recipes = [
     //air
@@ -156,7 +157,7 @@ const recipes = [
 function getUnlockedRecipes(player) {
     var returnArray = []
     for (const spell of spellList) {
-        if (player.hasTag(spell + "_recipe_unlocked")) {
+        if (!isBrSpell(spell) && player.hasTag(spell + "_recipe_unlocked")) {
             returnArray.push(spell)
         }
     }

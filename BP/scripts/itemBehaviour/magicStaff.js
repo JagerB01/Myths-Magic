@@ -7,6 +7,7 @@ import {
 import { clampValue, getCurrentMana, getMana, debugMessage, getCooldown, getDurability, updateLore, getCost, getElement, getElementColour, getLore, spellList } from "magicSystem/main.js";
 
 import { payForCast } from "magicSystem/spellcasting.js"
+import { isBrSpell, castBrSpell } from "magicSystem/brMagic.js"
 
 
 const usableSpells = [
@@ -78,6 +79,10 @@ world.afterEvents.playerSwingStart.subscribe((e) => {
         player.sendMessage("§7§oIt is empty...")
         dim.playSound("item.spellstaff.fail", loc)
         return;
+    }
+    if (isBrSpell(spell)) {
+        castBrSpell(player, "staff", spell, item.getDynamicProperty("mm:level"))
+        return
     }
     var manaCost = getMana(spell)
     const equipment = player.getComponent("minecraft:equippable")

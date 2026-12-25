@@ -11,6 +11,7 @@ import {
 
 import { getElement, getElementColour, getElementIcon, getCost, getLore, spellList } from "./main.js"
 import { sendNotification } from "main.js"
+import { isBrSpell } from "./brMagic.js"
 
 system.beforeEvents.startup.subscribe((event) => {
     event.itemComponentRegistry.registerCustomComponent("mm:mystery_scroll", {
@@ -42,7 +43,7 @@ system.beforeEvents.startup.subscribe((event) => {
                 newScroll.setLore([("§8§o" + getCost(spell, undefined, undefined) + " Mana§r"), getElementIcon(getElement(spell)) + " " + getElementColour(getElement(spell)) + getLore(spell)])
                 newScroll.setDynamicProperty("mm:spell", spell)
 
-                if (!source.hasTag(spell + "_recipe_unlocked")) {
+                if (!isBrSpell(spell) && !source.hasTag(spell + "_recipe_unlocked")) {
                     source.addTag(spell + "_recipe_unlocked")
                     sendNotification(source, `§dNew Recipe\n§r${getLore((spell))}`, "textures/ui/form/spell/spell_" + spell.replace("mm:", "").replace(" ",""), getElement(spell))
                 }
@@ -89,7 +90,7 @@ system.beforeEvents.startup.subscribe((event) => {
                     source.dimension.spawnParticle("minecraft:witchspell_emitter", source.location)
                     source.playSound("block.enchanting_table.use", { pitch: 0.5 })
                     source.startItemCooldown("spell", 20);
-                    if (!source.hasTag(selectedSpell + "_recipe_unlocked")) {
+                    if (!isBrSpell(selectedSpell) && !source.hasTag(selectedSpell + "_recipe_unlocked")) {
                         source.addTag(selectedSpell + "_recipe_unlocked")
                         sendNotification(source, `§dNew Recipe\n§r${getLore((selectedSpell))}`, "textures/ui/form/spell/spell_" + selectedSpell.replace("mm:", "").replace(" ",""), getElement(selectedSpell))
                     }

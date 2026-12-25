@@ -10,6 +10,7 @@ import { clampValue, getCurrentMana, getMaxMana, getMana, debugMessage, getCoold
 import { sendNotification } from "main.js"
 
 import { runSpell } from "./magicTriggered.js"
+import { isBrSpell, castBrSpell } from "./brMagic.js"
 
 export function refundMana(player, totalCost, numberSpells) {
     const maxMana = getMaxMana(player)
@@ -65,6 +66,10 @@ system.beforeEvents.startup.subscribe((event) => {
                 source.playSound("item.spellbook.fail")
                 source.sendMessage("§7§oIt is empty...")
                 return;
+            }
+            if (isBrSpell(spell1) && !spell2 && !spell3) {
+                castBrSpell(source, "book", spell1, level1)
+                return
             }
             manaCost = getCost(spell1, spell2, spell3)
             const equipment = source.getComponent("minecraft:equippable");
@@ -208,6 +213,10 @@ system.beforeEvents.startup.subscribe((event) => {
                 source.sendMessage("§7§oIt is empty...")
                 source.playSound("item.spellbook.fail")
                 return;
+            }
+            if (isBrSpell(spell)) {
+                castBrSpell(source, "scroll", spell, item.getDynamicProperty("mm:level"))
+                return
             }
             var manaCost = getMana(spell)
             const equipment = source.getComponent("minecraft:equippable")

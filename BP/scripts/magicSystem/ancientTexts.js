@@ -8,7 +8,7 @@ import { getElement, getLore } from "./main.js"
 import { sendNotification } from "main.js"
 
 const unlockables = [
-    "mm:dash",
+    //"mm:dash", now crafted at the BR Rune Table
     "mm:launch",
     "mm:supersonic",
     "mm:retrieval",

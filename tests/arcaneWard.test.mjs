@@ -41,7 +41,7 @@ const magic = `
     export const getCurrentMana = p => p.mana, getMaxMana = () => 20,
         getCost = () => 12, getMana = () => 6, getCooldown = () => 10,
         debugMessage = () => {}, getDurability = () => 1,
-        clampValue=0, updateLore=0, getElement=0, getElementColour=0, getLore=0, spellList=0;
+        clampValue=0, updateLore=0, getElement=0, getElementColour=0, getLore=0, spellList=0, getElementIcon=0, levelText=0;
 `;
 const mocks = {
     "@minecraft/server": server, "./main.js": magic, "main.js": "export const sendNotification = 0",

@@ -111,6 +111,7 @@ tile.mm:active_spirit_lantern.name=Vengeful Spirit Lantern
 item.mm:mages_hat=Mages Hat
 
 item.mm:scroll=Scroll
+item.mm:dash_scroll=Dash Scroll I
 item.mm:creative_scroll=Creative Scroll
 item.mm:mystery_scroll=Scroll
 item.mm:spell_book=Spell Book

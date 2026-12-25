@@ -100,6 +100,7 @@ tile.mm:active_spirit_lantern.name=Vengeful Spirit Lantern
 
 item.mm:mages_hat=Chapeau du Mage
 item.mm:scroll=Parchemin
+item.mm:dash_scroll=Dash Scroll I
 item.mm:creative_scroll=Parchemin créatif
 item.mm:mystery_scroll=Parchemin
 item.mm:spell_book=Grimoire de sortilèges

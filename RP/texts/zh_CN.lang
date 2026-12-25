@@ -109,6 +109,7 @@ tile.mm:active_spirit_lantern.name=Vengeful Spirit Lantern
 item.mm:mages_hat=法师帽
 
 item.mm:scroll=卷轴
+item.mm:dash_scroll=Dash Scroll I
 item.mm:creative_scroll=创造模式卷轴
 item.mm:mystery_scroll=卷轴
 item.mm:spell_book=法术书

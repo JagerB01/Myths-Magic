@@ -109,6 +109,7 @@ tile.mm:active_spirit_lantern.name=Vengeful Spirit Lantern
 item.mm:mages_hat=sombrero de mago
 
 item.mm:scroll=Pergamino
+item.mm:dash_scroll=Dash Scroll I
 item.mm:creative_scroll=Creative Scroll
 item.mm:mystery_scroll=Pergamino
 item.mm:spell_book=Libro de hechizos

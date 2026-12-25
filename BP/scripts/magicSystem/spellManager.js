@@ -362,6 +362,7 @@ function getPowerLvl(id) {
 }
 
 
+import { isBrSpell, brSpells } from "./brMagic.js";
 import { updateLore, getCost, getElementColour, getElement, getLore, getElementIcon } from "./main.js";
 
 function getSpellData(item) {
@@ -568,7 +569,7 @@ function researchResult(player, item, block, choice) {
     research.divider()
     research.label("Element: " + elementText)
     research.divider()
-    research.label("Cost: " + getCost(choice))
+    research.label("Cost: " + (isBrSpell(choice) ? brSpells[choice].mana.join(" / ") + " (level I / II / III)" : getCost(choice)))
     research.divider()
     research.label("Classification: " + getSpellType(choice))
     research.divider()

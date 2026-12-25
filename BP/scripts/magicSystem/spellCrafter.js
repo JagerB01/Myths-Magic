@@ -11,6 +11,10 @@ import {
 
 
 import { updateLore, getElementColour, getElementIcon, getElement, getLore, levelText, getCost, preventDupe } from "./main.js";
+import { isBrSpell, brSpellOn, brLevel, brLore, fullScrolls } from "./brMagic.js";
+import { openBrMenu } from "./brCrafter.js";
+
+const brActions = { reducePower, swap: selectScroll, wipe: wipeSpells }
 
 export const staffDesigns = [
     "magistrate",
@@ -46,7 +50,7 @@ function getColour(trim) {
     return ""
 }
 
-export function convertStaff(item, spell, newTrim) {
+export function convertStaff(item, spell, newTrim, level) {
     var addToEnd = ""
     for (let trim of staffDesigns) if (item.typeId.includes(trim)) addToEnd = "_" + trim
     if (newTrim) addToEnd = "_" + newTrim
@@ -62,6 +66,14 @@ export function convertStaff(item, spell, newTrim) {
     } else {
         newItem.setDynamicProperty("mm:spell", null)
     }
+    // BR spells carry a level on the staff itself.
+    if (isBrSpell(spell)) {
+        level = brLevel(level ?? (item.getDynamicProperty("mm:spell") == spell ? item.getDynamicProperty("mm:level") : 1))
+    } else {
+        level = undefined
+    }
+    newItem.setDynamicProperty("mm:level", level)
+    newItem.setDynamicProperty("mm:br_lore", level ? `${spell}:${level}` : undefined)
     const enchantableOld = item.getComponent("enchantable")
     const enchantableNew = newItem.getComponent("enchantable")
     for (const enchantment of enchantableOld.getEnchantments()) {
@@ -75,7 +87,8 @@ export function convertStaff(item, spell, newTrim) {
     const loreArray = [
 
     ]
-    if (spell) loreArray.push(("§8§o" + getCost(spell, undefined, undefined) + " Mana§r"), getElementIcon(getElement(spell)) + " " + getElementColour(getElement(spell)) + getLore(spell))
+    if (level) loreArray.push(...brLore("staff", spell, level))
+    else if (spell) loreArray.push(("§8§o" + getCost(spell, undefined, undefined) + " Mana§r"), getElementIcon(getElement(spell)) + " " + getElementColour(getElement(spell)) + getLore(spell))
     if (addToEnd.length > 1) {
         const trim = addToEnd.replace("_", "")
         loreArray.push({ rawtext: [{ text: "\n§r§7" }, { translate: "staff_design.design" }, { text: "\n  " + getColour(trim) }, { translate: "item.mm:" + trim + "_staff_design_smithing_template" }] })
@@ -104,6 +117,7 @@ function getAllScrolls(player) {
 }
 
 function hasSpellScroll(player, spellId) {
+    if (isBrSpell(spellId)) return fullScrolls(player, spellId).length > 0
     var hasSpell = false
     const inv = player.getComponent("minecraft:inventory");
     const container = inv.container;
@@ -122,6 +136,11 @@ function hasSpellScroll(player, spellId) {
 }
 
 function clearScroll(player, spellId) {
+    if (isBrSpell(spellId)) {
+        const scroll = fullScrolls(player, spellId).pop()
+        if (scroll) player.getComponent("minecraft:inventory").container.setItem(scroll.slot, undefined)
+        return
+    }
     const inv = player.getComponent("minecraft:inventory");
     const container = inv.container;
     for (var i = 0; i < inv.inventorySize; i++) {
@@ -319,11 +338,13 @@ function confirmApplySpell(player, item, block, spell) {
         } else {
             if (r.selection == 0) {
                 if (hasSpellScroll(player, spell)) {
+                    // BR spells keep the level of the scroll. The strongest full scroll is used.
+                    const brScroll = isBrSpell(spell) ? fullScrolls(player, spell).pop() : undefined
                     if (item.getComponent("mm:staff")) {
                         if (player.getItemCooldown("spell") > 0) return;
                         player.startItemCooldown("spell", 25)
                         player.playAnimation("animation.player.inspect_staff")
-                        const newItem = convertStaff(item, spell)
+                        const newItem = convertStaff(item, spell, undefined, brScroll?.level)
                         if (item.typeId !== "mm:staff" && item.getComponent("mm:staff")) {
                             const shards = new ItemStack("mm:sparkling_shard", 1)
                             system.runTimeout(() => {
@@ -334,7 +355,7 @@ function confirmApplySpell(player, item, block, spell) {
                         player.getComponent("minecraft:equippable").setEquipment("Mainhand", newItem)
                     } else {
                         item.setDynamicProperty(`mm:spell_${emptySlot}`, spell)
-                        item.setDynamicProperty(`mm:level_${emptySlot}`, 1)
+                        item.setDynamicProperty(`mm:level_${emptySlot}`, brScroll?.level ?? 1)
                         item.setDynamicProperty(`mm:xp_${emptySlot}`, 0)
                         updateLore(item)
                         player.getComponent("minecraft:equippable").setEquipment("Mainhand", item)
@@ -376,6 +397,14 @@ function selectScroll(player, item, block) {
         }
         if (buttonArray.includes(scroll[1])) continue;
         const spellName = getLore(`${scroll[1]}`)
+        if (isBrSpell(scroll[1])) {
+            const best = fullScrolls(player, scroll[1]).pop()
+            if (!best) shouldLock = true
+            buttonArray.push(scroll[1])
+            if (shouldLock) lockedArray.push(scroll[1])
+            scrollMenu.button((shouldLock ? "§c" : "") + spellName + (best ? " " + levelText(best.level) : ""), "textures/ui/form/spell/spell_" + spellName.toLowerCase().replace(" ",""))
+            continue;
+        }
         buttonArray.push(scroll[1])
         if (shouldLock) {
             lockedArray.push(scroll[1])
@@ -396,6 +425,16 @@ function selectScroll(player, item, block) {
             return;
         } else {
             const selectedSpell = buttonArray[r.selection]
+            if (isBrSpell(selectedSpell)) {
+                var problem = undefined
+                if (!hasSpellScroll(player, selectedSpell)) problem = "That scroll needs all its charges."
+                if (!item.getComponent("mm:staff") && getSpellCount(item) > 0) problem = getLore(selectedSpell) + " needs a Spell Book of its own."
+                if (problem) {
+                    player.sendMessage("§7§o" + problem)
+                    block.dimension.playSound("block.end_portal_frame.fill", block.location, { volume: 1, pitch: 0.3 })
+                    return;
+                }
+            }
             if (hasSpellScroll(player, selectedSpell)) {
                 if (lockedArray.includes(selectedSpell)) {
                     player.sendMessage({ translate: "spellcrafter.cannot_duplicate" })
@@ -416,6 +455,7 @@ function selectScroll(player, item, block) {
 
 
 function openSpellbook(player, item, block) {
+    if (brSpellOn(item)) return openBrMenu(player, item, block, brActions)
     const buttonIndex = []
     const spellCount = getSpellCount(item)
     let spellBookForm = new ActionFormData();
@@ -466,6 +506,7 @@ function openSpellbook(player, item, block) {
 }
 
 function openStaff(player, item, block) {
+    if (brSpellOn(item)) return openBrMenu(player, item, block, brActions)
     const buttonIndex = []
     var spellCount = 0
     if (item.getDynamicProperty("mm:spell")) spellCount += 1
@@ -522,7 +563,9 @@ function openStaff(player, item, block) {
 
 
 function openPage(player, item, block) {
-    if (item.typeId == "mm:scroll") {
+    if (brSpellOn(item)) {
+        openBrMenu(player, item, block, brActions)
+    } else if (item.typeId == "mm:scroll") {
         const durability = item.getComponent("minecraft:durability")
         const damage = durability.damage;
         const max = durability.maxDurability

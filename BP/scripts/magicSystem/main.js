@@ -511,6 +511,8 @@ export function getCost(spell1, spell2, spell3) {
     return manaCost
 }
 
+import { isBrSpell, brLore } from "./brMagic.js";
+
 //updates a spellbooks lore
 export function updateLore(book) {
     var loreArray = []
@@ -518,6 +520,10 @@ export function updateLore(book) {
     const spell2 = book.getDynamicProperty("mm:spell_2")
     const spell3 = book.getDynamicProperty("mm:spell_3")
 
+    if (isBrSpell(spell1) && !spell2 && !spell3) {
+        book.setLore(brLore("book", spell1, book.getDynamicProperty("mm:level_1")))
+        return
+    }
     loreArray.push("§8§o" + getCost(spell1, spell2, spell3) + " Mana§r")
     if (spell1 !== undefined) {
         var level1 = 0
@@ -636,5 +642,6 @@ import "./magicTriggered.js";
 
 //blocks
 import "./spellCrafter.js";
+import "./brCrafter.js";
 import "./spellManager.js";
 import "./spellCrafterScrolls.js";
