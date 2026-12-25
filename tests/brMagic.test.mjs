@@ -1,7 +1,7 @@
 // node --test tests/brMagic.test.mjs. Runs the real magic scripts against a small Bedrock mock.
 // Set BR_SCRIPT to a BR scripts/imports.js to test its real mana bridge instead of the copy below.
 import { registerHooks } from "node:module";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
@@ -360,11 +360,9 @@ test("books: each spell has its own item, and older or dyed books turn into it",
         assert.ok(item.components["minecraft:tags"].tags.includes("mm:spell_caster"));
         const png = readFileSync(new URL(`../RP/${icons[item.components["minecraft:icon"]].textures}.png`, import.meta.url));
         assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [16, 16]);
-        assert.match(lang, new RegExp(`^item\\.mm:${name}=Spellbook of `, "m"));
         give(0, "mm:" + name); // from the creative menu, so it has no data yet
         p.container.setItem(0, p.container.getItem(0)); system.advance(5);
         assert.deepEqual([hand().typeId, hand().props["mm:spell_1"], hand().props["mm:level_1"]], ["mm:" + name, id, 1]);
-        assert.equal(hand().nameTag.replace(/§./g, ""), lang.match(new RegExp(`^item\\.mm:${name}=(.*?)\r?$`, "m"))[1]);
     }
     for (const old of ["mm:spell_book", "mm:red_spell_book"]) {
         give(0, old);
@@ -485,4 +483,27 @@ test("names are coloured by scroll tier, one step per level", async () => {
     assert.equal(hand().nameTag, "§r§cSpellbook of Hellfire");
     await craft(block(), "Remove Spell", "Remove");
     assert.deepEqual([hand().typeId, hand().nameTag], ["mm:spell_book", undefined]);
+});
+
+// Creative menu copies have no lore yet, so their item name carries the whole tooltip.
+// WRITE_BOOK_NAMES=1 node --test tests/brMagic.test.mjs rewrites those names after a spell change.
+test("creative menu books show the same name and lore as a held level I book", () => {
+    p = player(50);
+    const dir = new URL("../RP/texts/", import.meta.url), names = {};
+    for (const id of Object.keys(brSpells)) {
+        give(0, id + "_spell_book");
+        p.container.setItem(0, p.container.getItem(0)); system.advance(5);
+        assert.equal(hand().lore.length, 2);
+        assert.ok(hand().nameTag.startsWith("§r§"));
+        names[id + "_spell_book"] = [hand().nameTag, ...hand().lore].join("\\n");
+    }
+    for (const file of readdirSync(dir).filter(f => f.endsWith(".lang"))) {
+        let text = readFileSync(new URL(file, dir), "utf8");
+        for (const [id, name] of Object.entries(names)) {
+            const line = new RegExp(`^item\\.${id}=([^\r\n]*)`, "gm");
+            if (process.env.WRITE_BOOK_NAMES) text = text.replace(line, () => `item.${id}=${name}`);
+            assert.deepEqual([...text.matchAll(line)].map(m => m[1]), [name], `${file} ${id}`);
+        }
+        if (process.env.WRITE_BOOK_NAMES) writeFileSync(new URL(file, dir), text);
+    }
 });
