@@ -9,7 +9,7 @@ import { runSpell } from "./magicTriggered.js";
 const tierNames = { basic: "Basic", enchanted: "Enchanted", greater: "Greater", ancient: "Ancient", mythic: "Mythic" };
 // The blank scroll needed for level II and III, by the scroll that crafts level I.
 const upgradePath = {
-    basic: ["greater", "ancient"], enchanted: ["ancient", "mythic"], greater: ["ancient", "mythic"], ancient: ["mythic"]
+    basic: ["enchanted", "greater"], enchanted: ["greater", "ancient"], greater: ["ancient", "mythic"], ancient: ["mythic"]
 };
 const rune = (name, count = 1) => ({ id: `5fs_br:rune_of_${name}`, name: `Rune of ${name[0].toUpperCase()}${name.slice(1)}`, count });
 

@@ -169,12 +169,12 @@ test("staff: made from a full scroll, costs BR mana, wears, upgrades keeping wea
 
     await craft(b, "Upgrade to II", "Upgrade");
     assert.equal(hand().props["mm:level"], 1, "no materials, no upgrade");
-    give(2, "5fs_br:greater_scroll"); give(3, "5fs_br:rune_of_tides", 5); give(4, "5fs_br:rune_of_beasts", 1);
+    give(2, "5fs_br:enchanted_scroll"); give(3, "5fs_br:rune_of_tides", 5); give(4, "5fs_br:rune_of_beasts", 1);
     await craft(b, "Upgrade to II", "Upgrade");
     assert.equal(hand().props["mm:level"], 2);
     assert.equal(hand().damage, 2, "wear is kept");
     assert.match(hand().lore[0], /4 Mana/);
-    assert.deepEqual([has("5fs_br:greater_scroll"), has("5fs_br:rune_of_tides"), has("5fs_br:rune_of_beasts"), b.power], [0, 4, 0, undefined]);
+    assert.deepEqual([has("5fs_br:enchanted_scroll"), has("5fs_br:rune_of_tides"), has("5fs_br:rune_of_beasts"), b.power], [0, 4, 0, undefined]);
     use();
     assert.equal(p.props["5fs:mana"], 8);
 
@@ -218,7 +218,7 @@ test("a used scroll cannot make a staff", async () => {
 test("scroll upgrade needs every charge", async () => {
     const b = block();
     give(0, "mm:dash_scroll");
-    give(2, "5fs_br:greater_scroll"); give(3, "5fs_br:rune_of_tides"); give(4, "5fs_br:rune_of_beasts");
+    give(2, "5fs_br:enchanted_scroll"); give(3, "5fs_br:rune_of_tides"); give(4, "5fs_br:rune_of_beasts");
     use();
     await craft(b);
     assert.deepEqual(forms[0].labels, ["Spell Info"]);
@@ -360,7 +360,7 @@ test("books: each spell has its own item, and older or dyed books turn into it",
         assert.ok(item.components["minecraft:tags"].tags.includes("mm:spell_caster"));
         const png = readFileSync(new URL(`../RP/${icons[item.components["minecraft:icon"]].textures}.png`, import.meta.url));
         assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [16, 16]);
-        assert.match(lang, new RegExp(`^item\\.mm:${name}=Book of `, "m"));
+        assert.match(lang, new RegExp(`^item\\.mm:${name}=Spellbook of `, "m"));
         give(0, "mm:" + name); // from the creative menu, so it has no data yet
         p.container.setItem(0, p.container.getItem(0)); system.advance(5);
         assert.deepEqual([hand().typeId, hand().props["mm:spell_1"], hand().props["mm:level_1"]], ["mm:" + name, id, 1]);
@@ -482,7 +482,7 @@ test("names are coloured by scroll tier, one step per level", async () => {
     give(0, "mm:hellfire_spell_book");
     Object.assign(p.slots[0], { nameTag: undefined, props: { "mm:spell_1": "mm:hellfire", "mm:level_1": 3 } });
     p.container.setItem(0, p.container.getItem(0)); system.advance(5);
-    assert.equal(hand().nameTag, "§r§cBook of Hellfire");
+    assert.equal(hand().nameTag, "§r§cSpellbook of Hellfire");
     await craft(block(), "Remove Spell", "Remove");
     assert.deepEqual([hand().typeId, hand().nameTag], ["mm:spell_book", undefined]);
 });

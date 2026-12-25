@@ -20,13 +20,13 @@ export const staffDesigns = [
     "twisted"
 ]
 
-// "Staff of X" or "Book of X", coloured by level. A name the player chose in an anvil is left alone.
+// "Staff of X" or "Spellbook of X", coloured by level. A name the player chose in an anvil is left alone.
 // Returns true if the item changed.
 export function nameCaster(item) {
     const given = item.getDynamicProperty("mm:auto_name")
     if (item.nameTag && item.nameTag !== given) return false
     const held = brSpellOn(item)
-    const name = held ? `§r${nameColour(held.spell, held.level)}${held.kind === "book" ? "Book" : "Staff"} of ${getLore(held.spell)}` : undefined
+    const name = held ? `§r${nameColour(held.spell, held.level)}${held.kind === "book" ? "Spellbook" : "Staff"} of ${getLore(held.spell)}` : undefined
     if (item.nameTag === name) return false
     item.nameTag = name
     item.setDynamicProperty("mm:auto_name", name)
