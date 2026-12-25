@@ -981,17 +981,12 @@
     "item.demon_armour.equip": {
       "category": "player",
       "sounds": ["sounds/items/demon_armour/equip"],
-      "subtitle": "Player Equips Demon Armour"
-    },
-    "item.demon_armour.bind": {
-      "category": "player",
-      "sounds": ["sounds/items/demon_armour/bind"],
-      "subtitle": "Demon Armour Takes Over"
+      "subtitle": "Player Equips Requiem Armour"
     },
     "item.demon_armour.break": {
       "category": "player",
       "sounds": ["sounds/items/demon_armour/break"],
-      "subtitle": "Demon Armour Breaks"
+      "subtitle": "Requiem Armour Degrades"
     },
     "item.pink_plushie.blep": {
       "category": "neutral",

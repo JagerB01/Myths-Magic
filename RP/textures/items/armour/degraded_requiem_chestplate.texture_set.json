@@ -1,0 +1,7 @@
+{
+    "format_version": "1.16.100",
+    "minecraft:texture_set": {
+        "color": "degraded_requiem_chestplate",
+        "metalness_emissive_roughness": "degraded_requiem_chestplate_mer"
+    }
+}

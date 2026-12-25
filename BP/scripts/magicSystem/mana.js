@@ -10,8 +10,10 @@ const states = new Map();
 
 function bonusShare(player, equippable) {
     let share = 0;
-    for (const slot of ["Head", "Chest", "Legs", "Feet"])
-        if (equippable.getEquipment(slot)?.hasTag("mm:boosted_mana_regen")) share += 0.25;
+    for (const slot of ["Head", "Chest", "Legs", "Feet"]) {
+        const item = equippable.getEquipment(slot);
+        if (item?.hasTag("mm:boosted_mana_regen")) share += item.hasTag("mm:arcane_ward") ? 0.33 : 0.2; // Aetherium, Azsilva
+    }
     if (hasAmulet(player, "sparkling_amulet")) share += 1;
     if (hasAmulet(player, "blazing_amulet")) share += 0.5;
     if (equippable.getEquipment("Head")?.hasTag("mm:mages_hat")) share = 24;

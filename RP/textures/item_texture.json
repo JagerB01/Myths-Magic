@@ -299,6 +299,18 @@
     "warp_key": {
       "textures": "textures/items/warp_key"
     },
+    "degraded_requiem_helmet": {
+      "textures": "textures/items/armour/degraded_requiem_helmet"
+    },
+    "degraded_requiem_chestplate": {
+      "textures": "textures/items/armour/degraded_requiem_chestplate"
+    },
+    "degraded_requiem_leggings": {
+      "textures": "textures/items/armour/degraded_requiem_leggings"
+    },
+    "degraded_requiem_boots": {
+      "textures": "textures/items/armour/degraded_requiem_boots"
+    },
     "demon_helmet": {
       "textures": "textures/items/armour/demon_helmet"
     },

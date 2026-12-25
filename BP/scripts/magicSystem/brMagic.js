@@ -269,9 +269,6 @@ function wearItem(player, cast) {
     }
 }
 
-// BR spells cost about twice their MM price, so the Arcane Ward counts half of the mana.
-const wardShare = 0.5;
-
 function finish(player, cast) {
     const reason = cannotPay(player, cast);
     if (reason) return fail(player, reason);
@@ -279,7 +276,7 @@ function finish(player, cast) {
     const mana = kind === "scroll" || cast.creative ? 0 : amuletCost(player, brManaCost(spell, level));
     if (mana) spendBrMana(player, mana);
     wearItem(player, cast);
-    const settle = beginWardCast(player, mana * wardShare, 1);
+    const settle = beginWardCast(player);
     const resolve = location => {
         if (!player.isValid) return;
         const result = runSpell(player, spell, level, location, kind === "staff");
@@ -288,7 +285,7 @@ function finish(player, cast) {
         if (refund) spendBrMana(player, -refund);
         if (kind === "book" && !cast.creative && result !== false)
             takeItem(player, brSpells[spell].bookRune.id, brSpells[spell].bookRune.count);
-        settle?.(result !== false && result !== null, refund * wardShare);
+        settle?.(result !== false && result !== null);
     };
     if (cast.travel) cast.travel(player, spell, resolve);
     else resolve();

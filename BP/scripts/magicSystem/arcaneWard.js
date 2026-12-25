@@ -1,4 +1,4 @@
-import { system, world, EntityDamageCause } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { bridgeArcaneWard } from "../bridge_display.js";
 
 const wards = new Map();
@@ -71,50 +71,43 @@ function scheduleExpiry(id, ward) {
     }, ward.expires - system.currentTick);
 }
 
-function charge(id, ward, spent) {
-    if (!ward || !(spent > 0) || !Number.isFinite(spent)) return;
-    ward.current = Math.min(ward.maximum, ward.current + spent);
+// Attunement: every successful spell adds 5 points, whatever it cost, and restarts the ten seconds.
+const perCast = 5;
+
+function charge(id, ward) {
+    ward.current = Math.min(ward.maximum, ward.current + perCast);
     ward.expires = system.currentTick + duration;
     scheduleExpiry(id, ward);
     publish(id);
 }
 
-export function channelWard(player, spent) {
-    if (spent > 0) charge(player.id, equippedWard(player), spent);
-}
-
-// A book pays once, even when its slots resolve in a different order.
-// Settle once after all refunds. A removed ward or previous life cannot
-// credit a delayed staff impact to a new set of armour.
-export function beginWardCast(player, spent, count = 1) {
+// Settle when the spell resolves. A removed ward or previous life cannot credit a
+// delayed staff impact to a new set of armour.
+export function beginWardCast(player) {
     const ward = equippedWard(player);
-    if (!ward || !(spent > 0)) return;
-    const maximum = ward.maximum;
-    let succeeded = false;
-    return (success, refunded = 0) => {
-        succeeded ||= success;
-        spent -= refunded;
-        if (--count !== 0 || !succeeded || !player.isValid || wards.get(player.id) !== ward) return;
-        if (equippedWard(player) === ward) charge(player.id, ward, Math.min(maximum, spent));
+    if (!ward) return;
+    return success => {
+        if (!success || !player.isValid || wards.get(player.id) !== ward) return;
+        if (equippedWard(player) === ward) charge(player.id, ward);
     };
 }
 
-function bypassesWard(player, source) {
-    const cause = source.cause;
-    if (cause === EntityDamageCause.fall || cause === EntityDamageCause.fireTick ||
-        cause === EntityDamageCause.wither) return true;
-    // Stable 2.10 has no poison cause. Keep attributed direct magic eligible.
-    return cause === EntityDamageCause.magic && !source.damagingEntity && !source.damagingProjectile &&
-        (player.getEffect("poison") || player.getEffect("fatal_poison"));
+// Only attacks use the ward: something hit the player, and it is not damage over time.
+// Bedrock Reimagined's wardFactor uses the same rule, so keep the two in step.
+const notAttacks = new Set(["fall", "fireTick", "wither", "thorns"]);
+function isAttack(player, source) {
+    const attacker = source.damagingEntity ?? source.damagingProjectile;
+    return !!attacker && attacker.id !== player.id && !notAttacks.has(source.cause);
 }
 
+// Bedrock Reimagined lowers the damage, after its armour maths, from the state published above.
+// This only finds out whether the hit landed, so the ward can be spent.
 function beforeHurt(event) {
     const { hurtEntity: player, damageSource: source } = event;
     if (event.cancel || !(event.damage > 0) || !wards.get(player.id)?.current) return;
     const ward = equippedWard(player);
-    if (!ward?.current || ward.pending || bypassesWard(player, source)) return;
+    if (!ward?.current || ward.pending || !isAttack(player, source)) return;
 
-    event.damage *= 1 - ward.current / 100;
     // Reserve the hit until Bedrock confirms it. A later cancellation has
     // no after-event, so release unconfirmed reservations next tick.
     const hit = { cause: source.cause, attacker: source.damagingEntity?.id };
@@ -141,6 +134,12 @@ export function installArcaneWard() {
         { entityTypes: ["minecraft:player"] });
     world.afterEvents.playerInventoryItemChange.subscribe(({ player }) => equippedWard(player),
         { includeTags: ["mm:arcane_ward"] });
+    // Bedrock Reimagined's own spells report here, once per successful cast.
+    system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity, message }) => {
+        if (id !== "mm:spell_cast") return;
+        const player = sourceEntity ?? world.getEntity(message);
+        if (player?.isValid && player.typeId === "minecraft:player") beginWardCast(player)?.(true);
+    });
     world.afterEvents.playerDimensionChange.subscribe(({ player }) => reset(player.id));
     world.afterEvents.playerLeave.subscribe(({ playerId }) => {
         wards.delete(playerId);

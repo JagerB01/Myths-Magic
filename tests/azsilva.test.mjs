@@ -33,7 +33,7 @@ for (const [i, piece] of pieces.entries()) {
         const upgraded = item("azsilva/" + name);
         const c = upgraded.components;
         assert.equal(upgraded.description.identifier, "mm:" + name);
-        assert.equal(ordinary["minecraft:wearable"].protection, [2,6,6,2][i]);
+        assert.equal(ordinary["minecraft:wearable"].protection, [2,7,5,2][i]);
         assert.equal(c["minecraft:wearable"].protection, [3,8,6,3][i]);
         assert.equal(c["minecraft:wearable"].slot, ordinary["minecraft:wearable"].slot);
         assert.equal(c["minecraft:rarity"], "common");

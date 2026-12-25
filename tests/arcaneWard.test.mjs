@@ -9,7 +9,6 @@ const server = `
         const callbacks = [];
         return {subscribe: fn => callbacks.push(fn), emit: e => callbacks.forEach(fn => fn(e))};
     };
-    export const EntityDamageCause = {fall:"fall", fireTick:"fireTick", wither:"wither", magic:"magic"};
     export class ItemStack {}
     export const world = {
         beforeEvents: {entityHurt:signal()},
@@ -19,7 +18,7 @@ const server = `
     };
     const tasks = new Map();
     export const system = {
-        currentTick: 0, beforeEvents: {startup:signal()}, messages: [], intervals: [],
+        currentTick: 0, beforeEvents: {startup:signal()}, afterEvents: {scriptEventReceive:signal()}, messages: [], intervals: [],
         sendScriptEvent(id, payload) {this.messages.push([id, JSON.parse(payload)])},
         runInterval(fn) {this.intervals.push(fn)},
         run(fn) {this.runTimeout(fn, 1)},
@@ -45,13 +44,8 @@ registerHooks({resolve(name, context, next) {
     return {shortCircuit:true, url:"data:text/javascript," + encodeURIComponent(mocks[name])};
 }});
 const {world, system} = await import("@minecraft/server");
-const {installArcaneWard, syncWard, channelWard, beginWardCast} = await import("../BP/scripts/magicSystem/arcaneWard.js");
-// Pays, casts and settles as brMagic.js does. "fail" returns half, "noop" keeps the cost but gives no ward.
-const payForCast = (p, cost, count = 1) => {
-    const settle = beginWardCast(p, cost, count);
-    p.mana -= cost;
-    return id => settle?.(id === "ok", id === "fail" ? cost / 2 / count : 0);
-};
+const {installArcaneWard, syncWard, beginWardCast} = await import("../BP/scripts/magicSystem/arcaneWard.js");
+const cast = (p, times = 1) => { while (times--) beginWardCast(p)?.(true); };
 await import("../BP/scripts/magicSystem/mana.js");
 installArcaneWard();
 const components = {};
@@ -88,117 +82,93 @@ function hit(p, damage, cause = "entityAttack", options = {}) {
     return event.damage;
 }
 
-test("mixed pieces, regen, cap changes and independent players", () => {
-    const a = player("a",0), b = player("b");
-    for (let i=0; i<=4; i++) {
-        a.pieces = i;
-        assert.equal(state(a)?.maximum ?? 0, 5*i);
-        assert.equal(state(a)?.current ?? 0, 0);
-    }
-    payForCast(a,20)("ok");
-    a.pieces = 1;
-    assert.equal(hit(a,10),9.5);
-    a.pieces = 2;
-    world.getAllPlayers = () => [a];
-    system.intervals[0]();
-    assert.equal(state(a).current,0);
-    channelWard(a,12);
-    assert.equal(state(a).current,10);
-    payForCast(b,12)("ok");
-    a.pieces = 0;
-    world.afterEvents.playerInventoryItemChange.emit({player:a});
-    a.pieces = 4;
-    assert.equal(state(a).current,0);
-    assert.equal(hit(b,50,"projectile"),44);
-    assert.equal(hit(b,50),50);
-});
+const boss = {id:"boss"};
+const attack = (p, damage = 10, cause = "entityAttack", options = {}) => hit(p, damage, cause, {attacker:boss, ...options});
 
-test("partial refunds, failed, free and cancelled spells", () => {
-    const p = player("book");
-    payForCast(p,8)("ok");
-    assert.equal(state(p).current,8);
-    const expiry = state(p).expires;
-    system.advance(2);
-    payForCast(p,4)("fail");
-    payForCast(p,0)("ok");
-    payForCast(p,2)("noop");
-    payForCast(p,2); // staff that never resolves
-    assert.equal(state(p).current,8);
-    assert.equal(state(p).expires,expiry);
-});
-
-test("full refresh, precise expiration, HUD payload and single lethal hit", () => {
-    const p = player("timer");
-    payForCast(p,20)("ok");
-    system.advance(199);
-    channelWard(p,0.4);
-    const expires = system.currentTick + 200;
-    system.advance(1);
-    assert.deepEqual(system.messages.at(-1),["msfm:arcane_ward",{player:p.id,current:20,maximum:20,expires}]);
-    const count = system.messages.length;
-    state(p);
-    system.advance(198);
-    assert.equal(system.messages.length,count);
-    assert.equal(state(p).current,20);
-    system.advance(1);
-    assert.equal(hit(p,100),100);
-    channelWard(p,20);
-    assert.equal(hit(p,100,"entityExplosion"),80); // survives with 81 HP
-    assert.equal(state(p).expires,0);
-    assert.equal(hit(p,100),100);
-});
-
-test("excluded, cancelled and ineffective hits, direct fire and magic", () => {
-    const p = player("sources");
-    channelWard(p,5);
-    for (const cause of ["fall","fireTick","wither"]) assert.equal(hit(p,10,cause),10);
-    p.effect = "poison";
-    assert.equal(hit(p,10,"magic"),10);
-    assert.equal(hit(p,0),0);
-    assert.equal(hit(p,10,"entityAttack",{cancel:true}),10);
-    hit(p,10,"entityAttack",{effective:0});
-    hit(p,10,"projectile",{cancelLater:true});
-    system.advance(1);
-    assert.equal(hit(p,10,"magic",{attacker:{id:"mage"}}),9.5);
-    channelWard(p,5);
-    assert.equal(hit(p,10,"fire"),9.5);
-    assert.equal(state(p).current,0);
-});
-
-test("death, travel and leave invalidate delayed casts and charge", () => {
-    const p = player("life");
-    for (const event of ["entityDie","playerDimensionChange","playerLeave"]) {
-        channelWard(p,2.5);
-        const delayed = payForCast(p,3);
-        world.afterEvents[event].emit({player:p, deadEntity:p, playerId:p.id});
-        state(p);
-        delayed("ok");
-        assert.equal(state(p).current,0);
+test("each cast adds 5 points up to 5 per worn piece, whatever it cost", () => {
+    for (let pieces = 0; pieces <= 4; pieces++) {
+        const p = player("p" + pieces, pieces);
+        for (let n = 1; n <= 6; n++) {
+            cast(p);
+            assert.equal(state(p)?.current ?? 0, Math.min(5 * n, 5 * pieces));
+        }
     }
 });
 
-test("delayed staff, fractional spending, live clamp and no retroactive capacity", () => {
-    const p = player("staff", 1);
-    const cast = payForCast(p, 12);
-    assert.equal(state(p).current, 0);
-    p.pieces = 4;
-    system.advance(10);
-    cast("ok", 3, {}, true);
+test("Bedrock Reimagined's spells charge it too", () => {
+    const p = player("br");
+    p.typeId = "minecraft:player";
+    world.getEntity = id => id === "br" ? p : undefined;
+    system.afterEvents.scriptEventReceive.emit({id:"mm:spell_cast", message:"br"});
+    system.afterEvents.scriptEventReceive.emit({id:"mm:spell_cast", message:"gone"});
+    system.afterEvents.scriptEventReceive.emit({id:"other", message:"br"});
     assert.equal(state(p).current, 5);
-    payForCast(p, 2.25)("ok");
-    assert.equal(state(p).current, 7.25);
-    p.pieces = 1;
-    assert.equal(state(p).current, 5);
-    p.pieces = 3;
-    assert.equal(state(p).current, 5);
-    p.pieces = 0;
-    assert.equal(hit(p, 10), 10);
 });
 
-test("failed book never charges even if the original refund is partial", () => {
-    const p = player("failure");
-    const cast = payForCast(p, 12, 3);
-    for (let i = 0; i < 3; i++) cast("fail");
+test("failed and unresolved casts add nothing", () => {
+    const p = player("fail");
+    beginWardCast(p)(false);
+    beginWardCast(p);
     assert.equal(state(p).current, 0);
     assert.equal(state(p).expires, 0);
+});
+
+test("a cast refreshes the ten seconds and the state is published for Bedrock Reimagined", () => {
+    const p = player("timer");
+    cast(p, 4);
+    system.advance(199);
+    cast(p);
+    const expires = system.currentTick + 200;
+    system.advance(1);
+    assert.deepEqual(system.messages.at(-1), ["msfm:arcane_ward", {player:p.id, current:20, maximum:20, expires}]);
+    system.advance(198);
+    assert.equal(state(p).current, 20);
+    system.advance(1);
+    assert.equal(state(p).current, 0);
+});
+
+test("one landed attack spends the whole ward; this pack leaves the damage to Bedrock Reimagined", () => {
+    const p = player("spend");
+    cast(p, 3);
+    assert.equal(attack(p, 100, "entityExplosion"), 100);
+    assert.equal(state(p).current, 0);
+    system.advance(1);
+    assert.deepEqual(system.messages.at(-1)[1], {player:p.id, current:0, maximum:20, expires:0});
+});
+
+test("environment, damage over time, cancelled and harmless hits keep the ward", () => {
+    const p = player("sources");
+    cast(p, 4);
+    for (const cause of ["fall","fire","lava","drowning","magic","contact","fireTick"]) hit(p, 10, cause);
+    for (const cause of ["wither","fireTick","thorns"]) attack(p, 10, cause);
+    hit(p, 10, "magic", {attacker:p});
+    attack(p, 0);
+    attack(p, 10, "entityAttack", {cancel:true});
+    attack(p, 10, "entityAttack", {effective:0});
+    attack(p, 10, "projectile", {cancelLater:true});
+    assert.equal(state(p).current, 20);
+    system.advance(1);
+    attack(p, 10, "magic");
+    assert.equal(state(p).current, 0);
+});
+
+test("death, travel, leaving and taking armour off clear it, and late casts cannot restore it", () => {
+    const p = player("life");
+    for (const event of ["entityDie","playerDimensionChange","playerLeave"]) {
+        cast(p);
+        const delayed = beginWardCast(p);
+        world.afterEvents[event].emit({player:p, deadEntity:p, playerId:p.id});
+        state(p);
+        delayed(true);
+        assert.equal(state(p).current, 0);
+    }
+    cast(p, 4);
+    p.pieces = 2;
+    assert.equal(state(p).current, 10);
+    p.pieces = 4;
+    assert.equal(state(p).current, 10);
+    p.pieces = 0;
+    state(p);
+    p.pieces = 4;
+    assert.equal(state(p).current, 0);
 });

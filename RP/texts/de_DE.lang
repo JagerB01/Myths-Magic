@@ -212,14 +212,18 @@ item.mm:netherite_halberd=Netherithellebarde
 item.mm:diamond_halberd=Diamanthellebarde
 item.mm:iron_halberd=Eisenhellebarde
 
-item.mm:demon_boots=Dämonenstiefel
-item.mm:demon_leggings=Dämonenbeinschutz
-item.mm:demon_chestplate=Dämonenharnisch
-item.mm:demon_helmet=Dämonenhelm
-item.mm:bound_demon_boots=§vDämonenstiefel§r
-item.mm:bound_demon_leggings=§vDämonenbeinschutz§r
-item.mm:bound_demon_chestplate=§vDämonenharnisch§r
-item.mm:bound_demon_helmet=§vDämonenhelm§r
+item.mm:demon_boots=Requiem-Stiefel
+item.mm:degraded_requiem_boots=Verschlissen: Requiem-Stiefel
+item.mm:demon_leggings=Requiem-Beinschutz
+item.mm:degraded_requiem_leggings=Verschlissen: Requiem-Beinschutz
+item.mm:demon_chestplate=Requiem-Brustplatte
+item.mm:degraded_requiem_chestplate=Verschlissen: Requiem-Brustplatte
+item.mm:demon_helmet=Requiem-Helm
+item.mm:degraded_requiem_helmet=Verschlissen: Requiem-Helm
+item.mm:bound_demon_boots=Requiem-Stiefel
+item.mm:bound_demon_leggings=Requiem-Beinschutz
+item.mm:bound_demon_chestplate=Requiem-Brustplatte
+item.mm:bound_demon_helmet=Requiem-Helm
 
 item.mm:arcane_heart=Arkanes Herz
 item.mm:awakening_template=Erweckungsschablone
@@ -227,10 +231,10 @@ item.mm:awakened_azsilva_helmet=Aetherium Helmet
 item.mm:awakened_azsilva_chestplate=Aetherium Chestplate
 item.mm:awakened_azsilva_leggings=Aetherium Leggings
 item.mm:awakened_azsilva_boots=Aetherium Boots
-tile.mm:awakened_azsilva_helmet.tooltip=+25% Manaregeneration, +5% maximale arkane Barriere
-tile.mm:awakened_azsilva_chestplate.tooltip=+25% Manaregeneration, +5% maximale arkane Barriere
-tile.mm:awakened_azsilva_leggings.tooltip=+25% Manaregeneration, +5% maximale arkane Barriere
-tile.mm:awakened_azsilva_boots.tooltip=+25% Manaregeneration, +5% maximale arkane Barriere
+tile.mm:awakened_azsilva_helmet.tooltip=+33% Manaregeneration, +5% maximale arkane Barriere
+tile.mm:awakened_azsilva_chestplate.tooltip=+33% Manaregeneration, +5% maximale arkane Barriere
+tile.mm:awakened_azsilva_leggings.tooltip=+33% Manaregeneration, +5% maximale arkane Barriere
+tile.mm:awakened_azsilva_boots.tooltip=+33% Manaregeneration, +5% maximale arkane Barriere
 item.mm:azsilva_boots=Azsilvastiefel
 item.mm:azsilva_chestplate=Azsilvaharnisch
 item.mm:azsilva_leggings=Azsilvabeinschutz
@@ -801,18 +805,10 @@ tile.mm:guardian_wand.tooltip=§7In Offhand:§r~LINEBREAK~§9Strengthens Melee A
 tile.mm:warp_key.tooltip=Return to spawn
 tile.mm:altered_key.tooltip=Enter the Alterrealm
 
-tile.mm:azsilva_helmet.tooltip=+25% Mana Regeneration
-tile.mm:azsilva_chestplate.tooltip=+25% Mana Regeneration
-tile.mm:azsilva_leggings.tooltip=+25% Mana Regeneration
-tile.mm:azsilva_boots.tooltip=+25% Mana Regeneration
-tile.mm:demon_helmet.tooltip=Only powerful with a full set
-tile.mm:demon_chestplate.tooltip=Only powerful with a full set
-tile.mm:demon_leggings.tooltip=Only powerful with a full set
-tile.mm:demon_boots.tooltip=Only powerful with a full set
-tile.mm:bound_demon_helmet.tooltip=§cRefuses to be removed
-tile.mm:bound_demon_chestplate.tooltip=§cRefuses to be removed
-tile.mm:bound_demon_leggings.tooltip=§cRefuses to be removed
-tile.mm:bound_demon_boots.tooltip=§cRefuses to be removed
+tile.mm:azsilva_helmet.tooltip=+20% Mana Regeneration
+tile.mm:azsilva_chestplate.tooltip=+20% Mana Regeneration
+tile.mm:azsilva_leggings.tooltip=+20% Mana Regeneration
+tile.mm:azsilva_boots.tooltip=+20% Mana Regeneration
 
 ##tooltips redstone blocks
 

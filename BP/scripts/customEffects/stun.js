@@ -33,7 +33,6 @@ function tickStun(player, stunT) {
         player.inputPermissions.setPermissionCategory(1, false)
         player.inputPermissions.setPermissionCategory(2, false)
     }
-    if (player.hasTag("mm:demon_armour")) player.dimension.spawnParticle("mm:demon_armour_idle", player.location)
     player.addEffect("weakness", 5, { amplifier: 2, showParticles: false })
 
     if (stunT % 10 == 0) {

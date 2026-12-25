@@ -212,14 +212,18 @@ item.mm:netherite_halberd=下界合金戟
 item.mm:diamond_halberd=钻石戟
 item.mm:iron_halberd=铁戟
 
-item.mm:demon_boots=恶魔靴子
-item.mm:demon_leggings=恶魔护腿
-item.mm:demon_chestplate=恶魔胸甲
-item.mm:demon_helmet=恶魔头盔
-item.mm:bound_demon_boots=§v恶魔靴子§r
-item.mm:bound_demon_leggings=§v恶魔护腿§r
-item.mm:bound_demon_chestplate=§v恶魔胸甲§r
-item.mm:bound_demon_helmet=§v恶魔头盔§r
+item.mm:demon_boots=安魂靴子
+item.mm:degraded_requiem_boots=破损的安魂靴子
+item.mm:demon_leggings=安魂护腿
+item.mm:degraded_requiem_leggings=破损的安魂护腿
+item.mm:demon_chestplate=安魂胸甲
+item.mm:degraded_requiem_chestplate=破损的安魂胸甲
+item.mm:demon_helmet=安魂头盔
+item.mm:degraded_requiem_helmet=破损的安魂头盔
+item.mm:bound_demon_boots=安魂靴子
+item.mm:bound_demon_leggings=安魂护腿
+item.mm:bound_demon_chestplate=安魂胸甲
+item.mm:bound_demon_helmet=安魂头盔
 
 item.mm:arcane_heart=奥术之心
 item.mm:awakening_template=觉醒模板
@@ -227,10 +231,10 @@ item.mm:awakened_azsilva_helmet=Aetherium Helmet
 item.mm:awakened_azsilva_chestplate=Aetherium Chestplate
 item.mm:awakened_azsilva_leggings=Aetherium Leggings
 item.mm:awakened_azsilva_boots=Aetherium Boots
-tile.mm:awakened_azsilva_helmet.tooltip=魔力恢复 +25%，奥术护盾上限 +5%
-tile.mm:awakened_azsilva_chestplate.tooltip=魔力恢复 +25%，奥术护盾上限 +5%
-tile.mm:awakened_azsilva_leggings.tooltip=魔力恢复 +25%，奥术护盾上限 +5%
-tile.mm:awakened_azsilva_boots.tooltip=魔力恢复 +25%，奥术护盾上限 +5%
+tile.mm:awakened_azsilva_helmet.tooltip=魔力恢复 +33%，奥术护盾上限 +5%
+tile.mm:awakened_azsilva_chestplate.tooltip=魔力恢复 +33%，奥术护盾上限 +5%
+tile.mm:awakened_azsilva_leggings.tooltip=魔力恢复 +33%，奥术护盾上限 +5%
+tile.mm:awakened_azsilva_boots.tooltip=魔力恢复 +33%，奥术护盾上限 +5%
 item.mm:azsilva_boots=阿兹西尔瓦靴子
 item.mm:azsilva_chestplate=阿兹西尔瓦胸甲
 item.mm:azsilva_leggings=阿兹西尔瓦护腿
@@ -800,18 +804,10 @@ tile.mm:guardian_wand.tooltip=§7In Offhand:§r~LINEBREAK~§9Strengthens Melee A
 tile.mm:warp_key.tooltip=Return to spawn
 tile.mm:altered_key.tooltip=Enter the Alterrealm
 
-tile.mm:azsilva_helmet.tooltip=+25% Mana Regeneration
-tile.mm:azsilva_chestplate.tooltip=+25% Mana Regeneration
-tile.mm:azsilva_leggings.tooltip=+25% Mana Regeneration
-tile.mm:azsilva_boots.tooltip=+25% Mana Regeneration
-tile.mm:demon_helmet.tooltip=Only powerful with a full set
-tile.mm:demon_chestplate.tooltip=Only powerful with a full set
-tile.mm:demon_leggings.tooltip=Only powerful with a full set
-tile.mm:demon_boots.tooltip=Only powerful with a full set
-tile.mm:bound_demon_helmet.tooltip=§cRefuses to be removed
-tile.mm:bound_demon_chestplate.tooltip=§cRefuses to be removed
-tile.mm:bound_demon_leggings.tooltip=§cRefuses to be removed
-tile.mm:bound_demon_boots.tooltip=§cRefuses to be removed
+tile.mm:azsilva_helmet.tooltip=+20% Mana Regeneration
+tile.mm:azsilva_chestplate.tooltip=+20% Mana Regeneration
+tile.mm:azsilva_leggings.tooltip=+20% Mana Regeneration
+tile.mm:azsilva_boots.tooltip=+20% Mana Regeneration
 
 ##tooltips redstone blocks
 

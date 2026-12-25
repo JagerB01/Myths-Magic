@@ -1,0 +1,23 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:item": {
+    "description": {
+      "identifier": "mm:degraded_requiem_chestplate",
+      "menu_category": {
+        "category": "equipment",
+        "group": "minecraft:itemGroup.name.chestplate"
+      }
+    },
+    "components": {
+      "minecraft:icon": "degraded_requiem_chestplate",
+      "minecraft:max_stack_size": 1,
+      "minecraft:stacked_by_data": true,
+      "minecraft:rarity": "uncommon",
+      "minecraft:tags": {
+        "tags": [
+          "mm:degraded_requiem"
+        ]
+      }
+    }
+  }
+}

@@ -1,4 +1,3 @@
-import { channelWard } from "./arcaneWard.js";
 import { trackLoadedEntities } from "../activeWork.js";
 import {
     world,
@@ -542,7 +541,6 @@ function currentMana(player) {
 function drainMana(player, amount) {
     if (player.getGameMode() === "Creative") return
     spendBrMana(player, amount)
-    channelWard(player, amount * 0.5) // the ward counts half of BR mana, as it does for casts
 }
 
 function hasSnowflake(item) {

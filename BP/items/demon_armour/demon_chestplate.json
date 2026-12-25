@@ -11,7 +11,7 @@
     "components": {
       "minecraft:rarity": "uncommon",
       "minecraft:durability": {
-        "max_durability": 4,
+        "max_durability": 666,
         "damage_chance": {
           "max": 100,
           "min": 0
@@ -29,11 +29,11 @@
           "minecraft:is_armor",
           "minecraft:transformable_items",
           "minecraft:trimmable_armors",
-          "mm:demon_armour"
+          "mm:requiem_armour"
         ]
       },
       "minecraft:wearable": {
-        "protection": 3,
+        "protection": 8,
         "slot": "slot.armor.chest"
       }
     }

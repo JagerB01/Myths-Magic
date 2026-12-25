@@ -25,11 +25,15 @@
       "minecraft:repairable": {
         "repair_items": [
           {
-            "items": ["mm:azsilva_ingot"],
+            "items": [
+              "mm:azsilva_ingot"
+            ],
             "repair_amount": "q.max_durability * 0.25"
           },
           {
-            "items": ["mm:azsilva_leggings"],
+            "items": [
+              "mm:azsilva_leggings"
+            ],
             "repair_amount": "c.other -> q.remaining_durability + 0.12 * c.other -> q.max_durability"
           }
         ]
@@ -44,7 +48,7 @@
         ]
       },
       "minecraft:wearable": {
-        "protection": 6,
+        "protection": 5,
         "slot": "slot.armor.legs"
       }
     }

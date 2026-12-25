@@ -212,14 +212,18 @@ item.mm:netherite_halberd=Alabarda de Netherita
 item.mm:diamond_halberd=Alabarda de Diamante
 item.mm:iron_halberd=Alabarda de Ferro
 
-item.mm:demon_boots=Botas Demoníacas
-item.mm:demon_leggings=Calças Demoníacas
-item.mm:demon_chestplate=Peitoral Demoníaco
-item.mm:demon_helmet=Capacete Demoníaco
-item.mm:bound_demon_boots=§vBotas Demoníacas§r
-item.mm:bound_demon_leggings=§vCalças Demoníacas§r
-item.mm:bound_demon_chestplate=§vPeitoral Demoníaco§r
-item.mm:bound_demon_helmet=§vCapacete Demoníaco§r
+item.mm:demon_boots=Botas de réquiem
+item.mm:degraded_requiem_boots=Botas de réquiem degradado
+item.mm:demon_leggings=Calças de réquiem
+item.mm:degraded_requiem_leggings=Calças de réquiem degradado
+item.mm:demon_chestplate=Peitoral de réquiem
+item.mm:degraded_requiem_chestplate=Peitoral de réquiem degradado
+item.mm:demon_helmet=Capacete de réquiem
+item.mm:degraded_requiem_helmet=Capacete de réquiem degradado
+item.mm:bound_demon_boots=Botas de réquiem
+item.mm:bound_demon_leggings=Calças de réquiem
+item.mm:bound_demon_chestplate=Peitoral de réquiem
+item.mm:bound_demon_helmet=Capacete de réquiem
 
 item.mm:arcane_heart=Coração Arcano
 item.mm:awakening_template=Molde de Despertar
@@ -227,10 +231,10 @@ item.mm:awakened_azsilva_helmet=Aetherium Helmet
 item.mm:awakened_azsilva_chestplate=Aetherium Chestplate
 item.mm:awakened_azsilva_leggings=Aetherium Leggings
 item.mm:awakened_azsilva_boots=Aetherium Boots
-tile.mm:awakened_azsilva_helmet.tooltip=+25% de regeneração de mana, +5% de barreira arcana máxima
-tile.mm:awakened_azsilva_chestplate.tooltip=+25% de regeneração de mana, +5% de barreira arcana máxima
-tile.mm:awakened_azsilva_leggings.tooltip=+25% de regeneração de mana, +5% de barreira arcana máxima
-tile.mm:awakened_azsilva_boots.tooltip=+25% de regeneração de mana, +5% de barreira arcana máxima
+tile.mm:awakened_azsilva_helmet.tooltip=+33% de regeneração de mana, +5% de barreira arcana máxima
+tile.mm:awakened_azsilva_chestplate.tooltip=+33% de regeneração de mana, +5% de barreira arcana máxima
+tile.mm:awakened_azsilva_leggings.tooltip=+33% de regeneração de mana, +5% de barreira arcana máxima
+tile.mm:awakened_azsilva_boots.tooltip=+33% de regeneração de mana, +5% de barreira arcana máxima
 item.mm:azsilva_boots=Botas de Azsilva
 item.mm:azsilva_chestplate=Peitoral de Azsilva
 item.mm:azsilva_leggings=Calças de Azsilva
@@ -800,18 +804,10 @@ tile.mm:guardian_wand.tooltip=§7In Offhand:§r~LINEBREAK~§9Strengthens Melee A
 tile.mm:warp_key.tooltip=Return to spawn
 tile.mm:altered_key.tooltip=Enter the Alterrealm
 
-tile.mm:azsilva_helmet.tooltip=+25% Mana Regeneration
-tile.mm:azsilva_chestplate.tooltip=+25% Mana Regeneration
-tile.mm:azsilva_leggings.tooltip=+25% Mana Regeneration
-tile.mm:azsilva_boots.tooltip=+25% Mana Regeneration
-tile.mm:demon_helmet.tooltip=Only powerful with a full set
-tile.mm:demon_chestplate.tooltip=Only powerful with a full set
-tile.mm:demon_leggings.tooltip=Only powerful with a full set
-tile.mm:demon_boots.tooltip=Only powerful with a full set
-tile.mm:bound_demon_helmet.tooltip=§cRefuses to be removed
-tile.mm:bound_demon_chestplate.tooltip=§cRefuses to be removed
-tile.mm:bound_demon_leggings.tooltip=§cRefuses to be removed
-tile.mm:bound_demon_boots.tooltip=§cRefuses to be removed
+tile.mm:azsilva_helmet.tooltip=+20% Mana Regeneration
+tile.mm:azsilva_chestplate.tooltip=+20% Mana Regeneration
+tile.mm:azsilva_leggings.tooltip=+20% Mana Regeneration
+tile.mm:azsilva_boots.tooltip=+20% Mana Regeneration
 
 ##tooltips redstone blocks
 

@@ -212,14 +212,18 @@ item.mm:netherite_halberd=Незеритовая алебарда
 item.mm:diamond_halberd=Алмазная алебарда
 item.mm:iron_halberd=Железная алебарда
 
-item.mm:demon_boots=Демонические ботинки
-item.mm:demon_leggings=Демонические поножи
-item.mm:demon_chestplate=Демоническая кираса
-item.mm:demon_helmet=Демонический шлем
-item.mm:bound_demon_boots=§vДемонические ботинкиs§r
-item.mm:bound_demon_leggings=§vДемонические поножи§r
-item.mm:bound_demon_chestplate=§vДемоническая кираса§r
-item.mm:bound_demon_helmet=§vДемонический шлем§r
+item.mm:demon_boots=Ботинки Реквиема
+item.mm:degraded_requiem_boots=Ботинки Реквиема (износ)
+item.mm:demon_leggings=Поножи Реквиема
+item.mm:degraded_requiem_leggings=Поножи Реквиема (износ)
+item.mm:demon_chestplate=Нагрудник Реквиема
+item.mm:degraded_requiem_chestplate=Нагрудник Реквиема (износ)
+item.mm:demon_helmet=Шлем Реквиема
+item.mm:degraded_requiem_helmet=Шлем Реквиема (износ)
+item.mm:bound_demon_boots=Ботинки Реквиема
+item.mm:bound_demon_leggings=Поножи Реквиема
+item.mm:bound_demon_chestplate=Нагрудник Реквиема
+item.mm:bound_demon_helmet=Шлем Реквиема
 
 item.mm:arcane_heart=Чародейское сердце
 item.mm:awakening_template=Шаблон пробуждения
@@ -227,10 +231,10 @@ item.mm:awakened_azsilva_helmet=Aetherium Helmet
 item.mm:awakened_azsilva_chestplate=Aetherium Chestplate
 item.mm:awakened_azsilva_leggings=Aetherium Leggings
 item.mm:awakened_azsilva_boots=Aetherium Boots
-tile.mm:awakened_azsilva_helmet.tooltip=+25% к восстановлению маны, +5% к максимальной магической защите
-tile.mm:awakened_azsilva_chestplate.tooltip=+25% к восстановлению маны, +5% к максимальной магической защите
-tile.mm:awakened_azsilva_leggings.tooltip=+25% к восстановлению маны, +5% к максимальной магической защите
-tile.mm:awakened_azsilva_boots.tooltip=+25% к восстановлению маны, +5% к максимальной магической защите
+tile.mm:awakened_azsilva_helmet.tooltip=+33% к восстановлению маны, +5% к максимальной магической защите
+tile.mm:awakened_azsilva_chestplate.tooltip=+33% к восстановлению маны, +5% к максимальной магической защите
+tile.mm:awakened_azsilva_leggings.tooltip=+33% к восстановлению маны, +5% к максимальной магической защите
+tile.mm:awakened_azsilva_boots.tooltip=+33% к восстановлению маны, +5% к максимальной магической защите
 item.mm:azsilva_boots=Азсильвовые ботинки
 item.mm:azsilva_chestplate=Азсильвовая кираса
 item.mm:azsilva_leggings=Азсильвовые поножи
@@ -801,18 +805,10 @@ tile.mm:guardian_wand.tooltip=§7In Offhand:§r~LINEBREAK~§9Strengthens Melee A
 tile.mm:warp_key.tooltip=Return to spawn
 tile.mm:altered_key.tooltip=Enter the Alterrealm
 
-tile.mm:azsilva_helmet.tooltip=+25% Mana Regeneration
-tile.mm:azsilva_chestplate.tooltip=+25% Mana Regeneration
-tile.mm:azsilva_leggings.tooltip=+25% Mana Regeneration
-tile.mm:azsilva_boots.tooltip=+25% Mana Regeneration
-tile.mm:demon_helmet.tooltip=Only powerful with a full set
-tile.mm:demon_chestplate.tooltip=Only powerful with a full set
-tile.mm:demon_leggings.tooltip=Only powerful with a full set
-tile.mm:demon_boots.tooltip=Only powerful with a full set
-tile.mm:bound_demon_helmet.tooltip=§cRefuses to be removed
-tile.mm:bound_demon_chestplate.tooltip=§cRefuses to be removed
-tile.mm:bound_demon_leggings.tooltip=§cRefuses to be removed
-tile.mm:bound_demon_boots.tooltip=§cRefuses to be removed
+tile.mm:azsilva_helmet.tooltip=+20% Mana Regeneration
+tile.mm:azsilva_chestplate.tooltip=+20% Mana Regeneration
+tile.mm:azsilva_leggings.tooltip=+20% Mana Regeneration
+tile.mm:azsilva_boots.tooltip=+20% Mana Regeneration
 
 ##tooltips redstone blocks
 

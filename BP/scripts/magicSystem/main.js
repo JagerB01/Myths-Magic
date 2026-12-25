@@ -1,4 +1,5 @@
 import { spellDamage } from "./potency.js";
+import { dominionBonus } from "../itemBehaviour/requiemRules.js";
 import {
     world,
     system
@@ -453,7 +454,10 @@ export function applyElementDamage(damage, target, attacker, cause, element, ret
         if (target.typeId == "minecraft:player" && world.gameRules.pvp == false) return;
     }
     if (returnNumber !== true) {
-        const damageDealt = target.applyDamage(finalDamage, { cause: cause, damagingEntity: attacker })
+        // Dominion (Requiem armour) is melee only. Bedrock Reimagined raises every direct attack, so a
+        // spell that lands as one has that bonus taken off first.
+        const dealt = isSpell && cause === "entityAttack" && target !== attacker ? finalDamage / dominionBonus(attacker) : finalDamage
+        const damageDealt = target.applyDamage(dealt, { cause: cause, damagingEntity: attacker })
         if (damageDealt) {
             if (attacker !== target && target.typeId == "minecraft:player") attacker.playSound("item.spellbook.hit", { volume: 0.15, pitch: 0.9 })
             debugMessage(`§7${attacker.nameTag} dealt ${getElementColour(element)}${finalDamage} ${element} §7damage.`)
