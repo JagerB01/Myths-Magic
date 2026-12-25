@@ -1,3 +1,4 @@
+import { spellDamage } from "./potency.js";
 import {
     world,
     system
@@ -391,7 +392,7 @@ export function updateLore(book) {
 }
 
 //applies elemental damage
-export function applyElementDamage(damage, target, attacker, cause, element, returnNumber) {
+export function applyElementDamage(damage, target, attacker, cause, element, returnNumber, isSpell = true) {
     const electrifiedL = world.scoreboard.getObjective("mm:electrified_lvl")
     if (electrifiedL !== undefined && electrifiedL.hasParticipant(attacker.scoreboardIdentity)) {
         if (element !== "electric") {
@@ -446,6 +447,7 @@ export function applyElementDamage(damage, target, attacker, cause, element, ret
     }
     //world.sendMessage(`${mult}`)
     var finalDamage = damage * mult
+    if (isSpell && target !== attacker) finalDamage = spellDamage(attacker, finalDamage)
     finalDamage = Math.round(finalDamage * 100) / 100
     if (target !== attacker) {
         if (target.typeId == "minecraft:player" && world.gameRules.pvp == false) return;

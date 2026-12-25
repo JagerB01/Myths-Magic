@@ -126,7 +126,7 @@ world.afterEvents.entityDie.subscribe((e) => {
             if (target !== attacker && (target.matches({ families: ["monster"] }) || target.matches({ families: ["mob"] }) || target.matches({ families: ["animal"] }) || (target.matches({ families: ["player"] }) && world.gameRules.pvp))) {
                 var mult = 1
                 if (target.matches({ families: ["blaze"] })) mult = 2
-                const dmgDone = applyElementDamage(mult * clampValue(damage - Math.round(getDistanceBetween(target, loc) * 10) / 10, damage - 6, damage + 1), target, attacker, EntityDamageCause.entityExplosion, "ice")
+                const dmgDone = applyElementDamage(mult * clampValue(damage - Math.round(getDistanceBetween(target, loc) * 10) / 10, damage - 6, damage + 1), target, attacker, EntityDamageCause.entityExplosion, "ice", false, false)
                 if (dmgDone) target.addEffect("slowness", 20, { amplifier: 20 })
             }
             if ((target.matches({ families: ["monster"] }) || target.matches({ families: ["mob"] }) || target.matches({ families: ["animal"] }) || target.matches({ families: ["player"] }))) {

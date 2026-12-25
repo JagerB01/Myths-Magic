@@ -8,6 +8,7 @@ import {
 
 import { applyElementDamage, clampValue, getDirection, makeVector } from "./main.js"
 import { brMana, spendBrMana } from "./brMagic.js"
+import { potencyLevel, spellTicks, spellSeconds } from "./potency.js"
 
 
 function getDistanceBetween(target, entity) {
@@ -28,7 +29,7 @@ world.afterEvents.dataDrivenEntityTrigger.subscribe((event) => {
     for (const target of targets) {
         if (target !== owner && (target.matches({ families: ["monster"] }) || target.matches({ families: ["mob"] }) || target.matches({ families: ["animal"] }) || target.matches({ families: ["player"] }))) {
             let closeness = 1 + Math.floor(8 - getDistanceBetween(target, entity))
-            target.addEffect("slowness", 30 + closeness * 3, { amplifier: Math.floor(closeness / 3.5) + (entity.getProperty("mm:level") - 1), showParticles: false })
+            target.addEffect("slowness", spellTicks(owner, 30 + closeness * 3), { amplifier: Math.floor(closeness / 3.5) + (entity.getProperty("mm:level") - 1), showParticles: false })
             const rand = Math.random()
             if (rand < entity.getProperty("mm:level") / 5) {
                 if (closeness > 1 && closeness < 5) {
@@ -42,6 +43,16 @@ world.afterEvents.dataDrivenEntityTrigger.subscribe((event) => {
         }
 
     }
+})
+
+// Icicles pulse until their timer ends, so Potency gives them a longer one and more pulses.
+world.afterEvents.dataDrivenEntityTrigger.subscribe((event) => {
+    if (event.eventId !== "mm:finish_rising" || event.entity.typeId !== "mm:icicles") return;
+    const entity = event.entity;
+    const potency = potencyLevel(entity.getComponent("minecraft:tameable")?.tamedToPlayer)
+    if (potency > 0) system.run(() => {
+        if (entity.isValid) entity.triggerEvent("mm:potency_" + potency)
+    })
 })
 
 function randomSpawnLocation(base) {
@@ -428,7 +439,7 @@ function hellfireBurst(dim, loc, heat, level, entity, owner) {
         if (target !== owner && (target.matches({ families: ["monster"] }) || target.matches({ families: ["mob"] }) || target.matches({ families: ["animal"] }) || target.matches({ families: ["player"] }))) {
 
             applyElementDamage(clampValue(damage - getDistanceBetween(target, entity) / 4 - heat, damage - 6, damage + 1), target, owner, EntityDamageCause.lava, "fire")
-            target.setOnFire(heat * 2 + 1)
+            target.setOnFire(spellSeconds(owner, heat * 2 + 1))
         }
     }
     entity.remove()
@@ -518,7 +529,7 @@ world.afterEvents.entityHurt.subscribe((e) => {
         }
         hurt.dimension.spawnParticle("mm:chilling_swirls", hurt.location)
         hurt.dimension.playSound("spell.chilling.2", hurt.location)
-        hurt.addEffect("slowness", 20 + Math.floor(clampValue(damage * 10, 0, 200)), { amplifier: 4 })
+        hurt.addEffect("slowness", spellTicks(attacker, 20 + Math.floor(clampValue(damage * 10, 0, 200))), { amplifier: 4 })
         hurt.applyKnockback({ x: 0, z: 0 }, -0.5)
     }
 })
@@ -703,7 +714,7 @@ function snowballExplosion(dim, loc, level, snowballProjectile, owner) {
             var mult = 1
             if (target.matches({ families: ["blaze"] })) mult = 2
             const dmgDone = applyElementDamage(mult * clampValue(damage - Math.round(getDistanceBetween(target, snowballProjectile) * 10) / 10, damage - 6, damage + 1), target, owner, EntityDamageCause.entityExplosion, "ice")
-            if (dmgDone) target.addEffect("slowness", 70, { amplifier: 2 })
+            if (dmgDone) target.addEffect("slowness", spellTicks(owner, 70), { amplifier: 2 })
         }
         if ((target.matches({ families: ["monster"] }) || target.matches({ families: ["mob"] }) || target.matches({ families: ["animal"] }) || target.matches({ families: ["player"] }))) {
             const onfire = target.getComponent("onfire")
@@ -769,7 +780,7 @@ function meteorExplosion(dim, loc, level, meteorProjectile, owner) {
             const dmgDone = applyElementDamage(effDamage, target, owner, EntityDamageCause.fire, "earth")
             if (dmgDone) {
                 // Advancement hook disabled: if(target.typeId == "minecraft:sniffer") owner.runCommand("scriptevent mm:repeated_history")
-                target.setOnFire(1)
+                target.setOnFire(spellSeconds(owner, 1))
                 const direction = getDirection(loc, target.location);
                 target.applyKnockback(makeVector(direction, 1), 0.45);
             }

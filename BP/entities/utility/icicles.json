@@ -71,6 +71,38 @@
                     "value": 1
                 },
                 "minecraft:instant_despawn": {}
+            },
+            "mm:potency_1": {
+                "minecraft:timer": {
+                    "time": 9.35,
+                    "time_down_event": {
+                        "event": "mm:sink"
+                    }
+                }
+            },
+            "mm:potency_2": {
+                "minecraft:timer": {
+                    "time": 10.2,
+                    "time_down_event": {
+                        "event": "mm:sink"
+                    }
+                }
+            },
+            "mm:potency_3": {
+                "minecraft:timer": {
+                    "time": 11.05,
+                    "time_down_event": {
+                        "event": "mm:sink"
+                    }
+                }
+            },
+            "mm:potency_4": {
+                "minecraft:timer": {
+                    "time": 11.9,
+                    "time_down_event": {
+                        "event": "mm:sink"
+                    }
+                }
             }
         },
         "components": {
@@ -231,7 +263,11 @@
                 },
                 "remove": {
                     "component_groups": [
-                        "mm:stationary"
+                        "mm:stationary",
+                        "mm:potency_1",
+                        "mm:potency_2",
+                        "mm:potency_3",
+                        "mm:potency_4"
                     ]
                 }
             },
@@ -239,6 +275,34 @@
                 "add": {
                     "component_groups": [
                         "mm:despawn"
+                    ]
+                }
+            },
+            "mm:potency_1": {
+                "add": {
+                    "component_groups": [
+                        "mm:potency_1"
+                    ]
+                }
+            },
+            "mm:potency_2": {
+                "add": {
+                    "component_groups": [
+                        "mm:potency_2"
+                    ]
+                }
+            },
+            "mm:potency_3": {
+                "add": {
+                    "component_groups": [
+                        "mm:potency_3"
+                    ]
+                }
+            },
+            "mm:potency_4": {
+                "add": {
+                    "component_groups": [
+                        "mm:potency_4"
                     ]
                 }
             }

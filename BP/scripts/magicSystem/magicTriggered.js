@@ -117,6 +117,7 @@ export function runSpell(source, spell, level, originLoc, staff) {
 
 import "./spellcasting.js";
 import { spendBrMana } from "./brMagic.js";
+import { spellTicks, spellSeconds } from "./potency.js";
 
 function launch(player, level) {
     var knockbackTarget = player
@@ -126,7 +127,7 @@ function launch(player, level) {
     const vd = player.getViewDirection()
     const force = 1.5 + (level / 4)
     knockbackTarget.applyKnockback({ x: vd.x * level + 1, z: vd.z * level + 1 }, force)
-    knockbackTarget.addEffect("slow_falling", 100)
+    knockbackTarget.addEffect("slow_falling", spellTicks(player, 100))
     player.dimension.playSound("spell.launch", player.location)
 }
 function dash(player, level) {
@@ -166,7 +167,7 @@ function burst(player, level, loc, staff) {
             const targets = player.dimension.getEntities({ location: loc, maxDistance: 4.33 })
             for (const target of targets) {
                 if (target !== player && (target.matches({ families: ["monster"] }) || target.matches({ families: ["mob"] }) || target.matches({ families: ["animal"] }) || target.matches({ families: ["player"] }))) {
-                    target.setOnFire(1 + level)
+                    target.setOnFire(spellSeconds(player, 1 + level))
                     applyElementDamage(5 + level * 4, target, player, EntityDamageCause.fire, "fire")
                 }
             }
@@ -180,7 +181,7 @@ function bolt(player, level) {
     const vd = player.getViewDirection()
     const force = 4
     knockbackTarget.applyKnockback({ x: vd.x * force, z: vd.z * force }, -3)
-    knockbackTarget.addEffect("speed", 20 * level, { amplifier: 4 })
+    knockbackTarget.addEffect("speed", spellTicks(player, 20 * level), { amplifier: 4 })
     knockbackTarget.addEffect("slow_falling", 2)
     player.dimension.spawnParticle("mm:bolt_spell", player.location)
     player.dimension.playSound("spell.bolt.dash", player.location, { pitch: 0.6 })
@@ -277,8 +278,8 @@ function supersonic(player, level, loc, staff) {
         const targets = player.dimension.getEntities({ location: loc, maxDistance: 5.5 })
         for (const target of targets) {
             if (target !== player && (target.matches({ families: ["monster"] }) || target.matches({ families: ["mob"] }) || target.matches({ families: ["animal"] }) || target.matches({ families: ["player"] }))) {
-                target.addEffect("slowness", 50 + (level * 10), { amplifier: 3 + level })
-                target.addEffect("weakness", 50 + (level * 10), { amplifier: 0 + level })
+                target.addEffect("slowness", spellTicks(player, 50 + (level * 10)), { amplifier: 3 + level })
+                target.addEffect("weakness", spellTicks(player, 50 + (level * 10)), { amplifier: 0 + level })
                 const direction = getDirection(loc, target.location);
                 target.applyKnockback(makeVector(direction, 1.5 + level / 2), 0.45);
             }
@@ -327,10 +328,10 @@ function cauterise(player, level) {
     const damageDealt = clampValue(applyElementDamage(damage, player, player, EntityDamageCause.fire, "fire", true), 2, 10)
     const fireRes = player.getEffect("fire_resistance")
     if (fireRes) {
-        player.addEffect("regeneration", 250 / 5, { amplifier: 1 })
+        player.addEffect("regeneration", spellTicks(player, 250 / 5), { amplifier: 1 })
     } else {
         player.applyDamage(1, { cause: EntityDamageCause.fire })
-        player.addEffect("regeneration", 250, { amplifier: 1 })
+        player.addEffect("regeneration", spellTicks(player, 250), { amplifier: 1 })
         let hp = player.getComponent("health")
         if (player.getGameMode() !== "Creative") hp.setCurrentValue(clampValue(hp.currentValue - damageDealt, 0, hp.defaultValue))
     }
@@ -343,8 +344,8 @@ function overclock(player, level) {
     player.applyDamage(1, { cause: EntityDamageCause.lightning })
     let hp = player.getComponent("health")
     if (player.getGameMode() !== "Creative") hp.setCurrentValue(clampValue(hp.currentValue - damageDealt, 0, hp.defaultValue))
-    player.addEffect("speed", 100 + (level * 60), { amplifier: 1 })
-    player.addEffect("strength", 100 + (level * 60), { amplifier: 0 })
+    player.addEffect("speed", spellTicks(player, 100 + (level * 60)), { amplifier: 1 })
+    player.addEffect("strength", spellTicks(player, 100 + (level * 60)), { amplifier: 0 })
     player.dimension.playSound("spell.overclock", player.location, { pitch: 2 })
     player.dimension.spawnParticle("mm:spark_hit_electricity", player.location)
 
@@ -357,9 +358,9 @@ function siphoning(player, level) {
     if (!siphonScore) siphonScore = world.scoreboard.addObjective("mm:mana_siphon_duration", "Mana Siphon Duration")
     siphonScore.addScore(player, 0)
     if (world.scoreboard.getObjective("mm:mana_siphon_duration").getScore(player) > 0) {
-        siphonScore.addScore(player, 25)
+        siphonScore.addScore(player, spellTicks(player, 25))
     } else {
-        siphonScore.addScore(player, 100)
+        siphonScore.addScore(player, spellTicks(player, 100))
     }
     var siphonLevel = world.scoreboard.getObjective("mm:mana_siphon_level")
     if (!siphonLevel) siphonLevel = world.scoreboard.addObjective("mm:mana_siphon_level", "Mana Siphon Level")
@@ -421,9 +422,9 @@ function glaciate(player, level) {
     if (!frigidScore) frigidScore = world.scoreboard.addObjective("mm:glaciate_duration", "Glaciate Duration")
     frigidScore.addScore(player, 0)
     if (world.scoreboard.getObjective("mm:glaciate_duration").getScore(player) > 0) {
-        frigidScore.addScore(player, 25 + (level * 15))
+        frigidScore.addScore(player, spellTicks(player, 25 + (level * 15)))
     } else {
-        frigidScore.addScore(player, 100 + (level * 40))
+        frigidScore.addScore(player, spellTicks(player, 100 + (level * 40)))
     }
 }
 
@@ -505,7 +506,7 @@ function createEarthquake(player, level, loc, dim) {
     for (const target of slowTargets) {
         if (target !== player && (target.matches({ families: ["monster"] }) || target.matches({ families: ["mob"] }) || target.matches({ families: ["animal"] }) || target.matches({ families: ["player"] }))) {
             if (target.isOnGround) {
-                target.addEffect("slowness", 40, { amplifier: 2, showParticles: false })
+                target.addEffect("slowness", spellTicks(player, 40), { amplifier: 2, showParticles: false })
             }
         }
     }
@@ -559,9 +560,9 @@ function overheat(player, level) {
     if (!overheatScore) overheatScore = world.scoreboard.addObjective("mm:overheat_duration", "Overheat Duration")
     overheatScore.addScore(player, 0)
     if (world.scoreboard.getObjective("mm:overheat_duration").getScore(player) > 0) {
-        overheatScore.addScore(player, 50 + (level * 20))
+        overheatScore.addScore(player, spellTicks(player, 50 + (level * 20)))
     } else {
-        overheatScore.addScore(player, 200 + (level * 30))
+        overheatScore.addScore(player, spellTicks(player, 200 + (level * 30)))
     }
 }
 
@@ -596,10 +597,11 @@ function toxicParticle(loc, dim, count) {
     }, 1)
 }
 
-function spawnToxic(loc, dim, owner, level, power) {
-    if (power > level * 4 + 3) {
+function spawnToxic(loc, dim, owner, level, pulse, pulses) {
+    if (pulse > pulses) {
         return;
     }
+    const power = Math.min(pulse, level * 4 + 3) // Potency adds pulses at full strength
     for (let i = 0; i < 30; i++) {
         system.runTimeout(() => {
             if (dim.isChunkLoaded(loc)) {
@@ -640,7 +642,7 @@ function spawnToxic(loc, dim, owner, level, power) {
         }
 
         system.runTimeout(() => {
-            spawnToxic(loc, dim, owner, level, power + 1)
+            spawnToxic(loc, dim, owner, level, pulse + 1, pulses)
         }, 10)
     }, 10)
 }
@@ -650,7 +652,7 @@ function toxic(player, level, loc) {
     const dim = player.dimension;
     dim.playSound("spell.toxic.cast", loc, { pitch: (Math.random() * 0.4 + 0.8) })
     dim.spawnParticle("mm:toxic_start", loc)
-    spawnToxic(loc, dim, player, level, 1)
+    spawnToxic(loc, dim, player, level, 1, spellTicks(player, level * 4 + 3))
 }
 
 function roots(player, level) {
@@ -723,9 +725,9 @@ function chilling(player, level) {
     if (!chillingScore) chillingScore = world.scoreboard.addObjective("mm:chilling_duration", "Chilling Duration")
     chillingScore.addScore(player, 0)
     if (world.scoreboard.getObjective("mm:chilling_duration").getScore(player) > 0) {
-        chillingScore.addScore(player, 50 + (level * 25))
+        chillingScore.addScore(player, spellTicks(player, 50 + (level * 25)))
     } else {
-        chillingScore.addScore(player, 200 + (level * 100))
+        chillingScore.addScore(player, spellTicks(player, 200 + (level * 100)))
     }
 }
 
@@ -768,7 +770,7 @@ function shadow(player, level, loc, staff) {
             if (target !== player && (target.matches({ families: ["monster"] }) || target.matches({ families: ["mob"] }) || target.matches({ families: ["animal"] }) || target.matches({ families: ["player"] }))) {
                 const damageDealt = applyElementDamage(damage, target, player, EntityDamageCause.entityAttack, "mana")
                 if (damageDealt) {
-                    target.addEffect("blindness", 10 + level * 10)
+                    target.addEffect("blindness", spellTicks(player, 10 + level * 10))
                     healPlayer(player, damage * 0.05)
                 }
             }
@@ -829,7 +831,7 @@ function purify(player, level, loc) {
     if (!loc) loc = player.location
     const spawnLoc = { x: loc.x, y: loc.y + 0.5, z: loc.z }
     const dim = player.dimension;
-    purifyPulse(spawnLoc, dim, player, level, level * 4 + 5)
+    purifyPulse(spawnLoc, dim, player, level, spellTicks(player, level * 4 + 5))
     dim.playSound("spell.purify", spawnLoc, { pitch: 0.9 })
 }
 
@@ -854,7 +856,7 @@ function imprison(player, level) {
             })
             for (const target of players) {
                 if (target !== player && (target.matches({ families: ["monster"] }) || target.matches({ families: ["mob"] }) || target.matches({ families: ["animal"] }) || target.matches({ families: ["player"] }))) {
-                    var worked = addCustomEffect(target, "reduction", (50 + level * 10) - i * 2, 2)
+                    var worked = addCustomEffect(target, "reduction", spellTicks(player, 50 + level * 10) - i * 2, 2)
                     if (worked) {
                         target.runCommand("camerashake add @s 0.25 0.25")
                         target.playSound("item.spellbook.disabled")
@@ -869,7 +871,7 @@ function imprison(player, level) {
                 if(target.typeId == "mm:spell_book") {
                     target.remove()
                 } else if (target !== player && (target.matches({ families: ["monster"] }) || target.matches({ families: ["mob"] }) || target.matches({ families: ["animal"] }) || target.matches({ families: ["player"] }))) {
-                    var worked = target.addEffect("slowness", (50 + level * 10) - i * 2, { amplifier: 0, showParticles: false })
+                    var worked = target.addEffect("slowness", spellTicks(player, 50 + level * 10) - i * 2, { amplifier: 0, showParticles: false })
                     if (worked) {
                         target.applyDamage(0.1, { cause: "magic" })
                         const manaCurrent = target.getProperty("mm:mana")
@@ -930,7 +932,8 @@ function hurricane(player, level, loc) {
             dim.spawnParticle("mm:hurricane_wind_clockwise", { x: loc.x, y: loc.y + 6, z: loc.z })
             dim.spawnParticle("mm:hurricane_wind_clockwise", { x: loc.x, y: loc.y + 2, z: loc.z })
         }, 10)
-        for (let i = 0; i < 100; i++) {
+        const hurricaneTicks = spellTicks(player, 100)
+        for (let i = 0; i < hurricaneTicks; i++) {
             system.runTimeout(() => {
                 if (i % 20 == 0) {
                     dim.playSound("spell.hurricane.burst", loc, { pitch: 0.1 })
@@ -987,7 +990,7 @@ function snowball(player, level, loc, staff) {
 
 
 function guardian(player, level, loc, staff) {
-    var duration = 200 + (level * 100)
+    var duration = spellTicks(player, 200 + (level * 100))
     if (duration < 1) duration = 1
     if (!loc) loc = player.location;
     const dim = player.dimension
@@ -1054,9 +1057,9 @@ function entangle(player, level) {
     if (!entanglementScore) entanglementScore = world.scoreboard.addObjective("mm:entanglement_duration", "Entanglement Duration")
     entanglementScore.addScore(player, 0)
     if (world.scoreboard.getObjective("mm:entanglement_duration").getScore(player) > 0) {
-        entanglementScore.addScore(player, 50 + (level * 33))
+        entanglementScore.addScore(player, spellTicks(player, 50 + (level * 33)))
     } else {
-        entanglementScore.addScore(player, 150 + (level * 100))
+        entanglementScore.addScore(player, spellTicks(player, 150 + (level * 100)))
     }
 }
 
@@ -1145,7 +1148,7 @@ world.afterEvents.dataDrivenEntityTrigger.subscribe((e) => {
         const targets = dim.getEntities({ location: loc, maxDistance: 4.33 })
         for (const target of targets) {
             if (target !== owner && (target.matches({ families: ["monster"] }) || target.matches({ families: ["mob"] }) || target.matches({ families: ["animal"] }) || target.matches({ families: ["player"] }))) {
-                target.setOnFire(3 + level)
+                target.setOnFire(spellSeconds(owner, 3 + level))
                 applyElementDamage(3 + level * 4, target, owner, EntityDamageCause.fire, "fire")
             }
         }
@@ -1177,7 +1180,7 @@ world.afterEvents.dataDrivenEntityTrigger.subscribe((e) => {
         const targets = dim.getEntities({ location: loc, maxDistance: 2.33 })
         for (const target of targets) {
             if (target !== owner && (target.matches({ families: ["monster"] }) || target.matches({ families: ["mob"] }) || target.matches({ families: ["animal"] }) || target.matches({ families: ["player"] }))) {
-                target.setOnFire(1 + level)
+                target.setOnFire(spellSeconds(owner, 1 + level))
                 applyElementDamage(level * 3, target, owner, EntityDamageCause.fire, "fire")
             }
         }
