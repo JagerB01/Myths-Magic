@@ -750,11 +750,12 @@ function healPlayer(player, amount) {
 
 function shadow(player, level, loc, staff) {
     const dim = player.dimension;
+    const aimed = !!loc;
     if (!loc) loc = player.location;
     var delay = 8
     if (staff) delay = 4
     const damage = 4 + level * 4
-    if (!staff) {
+    if (!staff && !aimed) {
         dim.spawnParticle("mm:shadow", loc)
     } else {
         dim.spawnParticle("mm:shadow_ranged", loc)

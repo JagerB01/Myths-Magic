@@ -277,14 +277,17 @@ function finish(player, cast) {
     if (mana) spendBrMana(player, mana);
     wearItem(player, cast);
     const settle = beginWardCast(player);
+    const takeRunes = () => takeItem(player, brSpells[spell].bookRune.id, brSpells[spell].bookRune.count);
+    // An aimed spell lands a moment later, so its runes go now and cannot be put away mid-flight.
+    const runesUpFront = kind === "book" && !cast.creative && !!cast.travel;
+    if (runesUpFront) takeRunes();
     const resolve = location => {
         if (!player.isValid) return;
         const result = runSpell(player, spell, level, location, kind === "staff");
         // Only a failed cast (result false) gives back half its mana, and a book keeps its runes.
         const refund = result === false ? mana / 2 : 0;
         if (refund) spendBrMana(player, -refund);
-        if (kind === "book" && !cast.creative && result !== false)
-            takeItem(player, brSpells[spell].bookRune.id, brSpells[spell].bookRune.count);
+        if (kind === "book" && !cast.creative && !runesUpFront && result !== false) takeRunes();
         settle?.(result !== false && result !== null);
     };
     if (cast.travel) cast.travel(player, spell, resolve);

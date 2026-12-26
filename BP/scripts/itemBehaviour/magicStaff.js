@@ -76,19 +76,21 @@ world.afterEvents.playerSwingStart.subscribe((e) => {
 })
 
 // Casts at once, or flies along the caster's view until it hits something. resolve(location) runs the spell.
-function carrySpell(player, spell, resolve) {
+export function carrySpell(player, spell, resolve, range) {
     const dim = player.dimension
     var loc = player.getHeadLocation()
     const vd = player.getViewDirection()
     var hit = false
     var triggered = false
     var hitLoc = undefined
+    // Last step of the flight. Staffs give no range and keep their full one.
+    const end = range ? Math.round((range - 2.5) / 1.2) - 1 : 78
     if (!usableSpells.includes(spell)) {
         const spawnLoc = { x: loc.x + vd.x * (2.5), y: loc.y + vd.y * (2.5), z: loc.z + vd.z * (2.5) }
         resolve(spawnLoc)
         return;
     } else {
-        for (let i = 0; i < 80; i++) {
+        for (let i = 0; i < end + 2; i++) {
             system.runTimeout(() => {
                 if (triggered) return;
                 const particleLoc = { x: loc.x + vd.x * (i * 1.2 + 2.5), y: loc.y + vd.y * (i * 1.2 + 2.5), z: loc.z + vd.z * (i * 1.2 + 2.5) }
@@ -113,7 +115,7 @@ function carrySpell(player, spell, resolve) {
                         dim.spawnParticle(spell.replace("mm:", "mm:staff_trail_") + "_1", particleLoc)
                         dim.spawnParticle(spell.replace("mm:", "mm:staff_trail_") + "_2", particleLoc)
                         if (dim.isChunkLoaded(particleLoc) && !dim.isChunkLoaded({ x: loc.x + vd.x * ((3 + i) * 1.2 + 2.5), y: loc.y + vd.y * ((3 + i) * 1.2 + 2.5), z: loc.z + vd.z * ((3 + i) * 1.2 + 2.5) })) hit = true
-                        if (i == 78) hit = true
+                        if (i == end) hit = true
                         if (!hit) {
                             const blockHit = dim.getBlock(particleLoc)
                             if (blockHit.isAir == false && blockHit.isLiquid == false && !passableBlocks.includes(blockHit.typeId)) {
