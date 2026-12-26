@@ -68,19 +68,6 @@
         }
       ]
     },
-    "music.game.jakynbocks": {
-      "category": "music",
-      "max_distance": null,
-      "min_distance": null,
-      "sounds": [
-        {
-          "load_on_low_memory": true,
-          "name": "sounds/music/jakynbocks",
-          "stream": true,
-          "volume": 0.5
-        }
-      ]
-    },
     "toast.mm.mana": {
       "category": "ui",
       "sounds": [
@@ -204,32 +191,6 @@
         {
           "load_on_low_memory": true,
           "name": "sounds/music/furnacesong",
-          "stream": true,
-          "volume": 0.5
-        }
-      ]
-    },
-    "record.what": {
-      "category": "record",
-      "max_distance": 64.0,
-      "min_distance": null,
-      "sounds": [
-        {
-          "load_on_low_memory": true,
-          "name": "sounds/music/what",
-          "stream": true,
-          "volume": 0.5
-        }
-      ]
-    },
-    "record.shadowboxing": {
-      "category": "record",
-      "max_distance": 64.0,
-      "min_distance": null,
-      "sounds": [
-        {
-          "load_on_low_memory": true,
-          "name": "sounds/music/jakynbocks",
           "stream": true,
           "volume": 0.5
         }

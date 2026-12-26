@@ -738,8 +738,6 @@ playing.myths_and_magic=§r§uFurnace - Myths and Magic§r
 playing.devoid=§r§vFurnace - Devoid§r
 playing.devoid_altered=§r§9Alylica - Devoid (§vAltered§9)§r
 playing.farewell=§r§aFurnace - Farewell§r
-playing.what=§r§aWhat?§r
-playing.shadowboxing=§r§bFurnace - §eShadow§dboxing§r
 
 ##tooltips mobs
 
@@ -833,8 +831,6 @@ tile.mm:music_disc_myths_and_magic.tooltip=§r§7Furnace - Myths and Magic§r
 tile.mm:music_disc_devoid.tooltip=§r§7Furnace - Devoid§r
 tile.mm:music_disc_devoid_altered.tooltip=§r§7Alylica - Devoid (Altered)§r
 tile.mm:music_disc_farewell.tooltip=§r§7Furnace - Farewell§r
-tile.mm:music_disc_shadowboxing.tooltip=§r§7Furnace - Shadowboxing§r
-tile.mm:music_disc_what.tooltip=§r§dWhat?§r
 
 ##bossbars (DO NOT TRANSLATE)
 

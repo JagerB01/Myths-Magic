@@ -278,9 +278,6 @@
     "music_disc_farewell": {
       "textures": "textures/items/music_disc_farewell"
     },
-    "record_what": {
-      "textures": "textures/items/record_what"
-    },
     "sparkling_shard": {
       "textures": "textures/items/sparkling_shard"
     },
@@ -506,9 +503,6 @@
     },
     "ectoplasm": {
       "textures": "textures/items/ectoplasm"
-    },
-    "music_disc_jakynbocks": {
-      "textures": "textures/items/music_disc_jakynbocks"
     },
     "jakynknife": {
       "textures": "textures/items/jakynknife_held"
