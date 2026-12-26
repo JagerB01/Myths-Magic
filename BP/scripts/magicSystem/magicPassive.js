@@ -8,6 +8,7 @@ import {
 import { applyElementDamage, clampValue, getDirection, makeVector } from "./main.js"
 import { brMana, spendBrMana } from "./brMagic.js"
 import { potencyLevel, spellTicks, spellSeconds } from "./potency.js"
+import { reportDrain } from "../skillReport.js"
 
 
 function getDistanceBetween(target, entity) {
@@ -538,9 +539,10 @@ function currentMana(player) {
     return brMana(player) ?? 0
 }
 
-function drainMana(player, amount) {
+function drainMana(player, spell, amount) {
     if (player.getGameMode() === "Creative") return
     spendBrMana(player, amount)
+    reportDrain(player, spell, amount)
 }
 
 function hasSnowflake(item) {
@@ -595,7 +597,7 @@ system.runInterval(() => {
             player.dimension.spawnParticle("mm:glaciate", player.location)
             const manaLeft = currentMana(player)
             const removeAmount = 1.5 / (level + 1) // 3, 2 and 1.5 mana a second
-            drainMana(player, Math.min(manaLeft, removeAmount))
+            drainMana(player, "mm:snowflake", Math.min(manaLeft, removeAmount))
             const cd = held.getComponent("minecraft:cooldown")
             player.startItemCooldown(cd.cooldownCategory, 50);
         }
@@ -675,7 +677,7 @@ system.runInterval(() => {
             player.dimension.spawnParticle("mm:roots", player.location)
             const manaLeft = currentMana(player)
             const removeAmount = 0.75 // 3 mana a second
-            drainMana(player, Math.min(manaLeft, removeAmount))
+            drainMana(player, "mm:roots", Math.min(manaLeft, removeAmount))
             const cd = held.getComponent("minecraft:cooldown")
             player.startItemCooldown(cd.cooldownCategory, 50);
         }

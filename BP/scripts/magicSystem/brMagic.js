@@ -5,6 +5,7 @@ import { MolangVariableMap, world, system, ItemStack } from "@minecraft/server";
 import { getLore, getElement, getElementColour, getElementIcon, levelText, debugMessage, getDurability } from "./main.js";
 import { beginWardCast } from "./arcaneWard.js";
 import { runSpell } from "./magicTriggered.js";
+import { reportCast, runicThrift } from "../skillReport.js";
 
 const tierNames = { basic: "Basic", enchanted: "Enchanted", greater: "Greater", ancient: "Ancient", mythic: "Mythic" };
 // The blank scroll needed for level II and III, by the scroll that crafts level I.
@@ -277,7 +278,9 @@ function finish(player, cast) {
     if (mana) spendBrMana(player, mana);
     wearItem(player, cast);
     const settle = beginWardCast(player);
-    const takeRunes = () => takeItem(player, brSpells[spell].bookRune.id, brSpells[spell].bookRune.count);
+    const takeRunes = () => {
+        if (!runicThrift(player)) takeItem(player, brSpells[spell].bookRune.id, brSpells[spell].bookRune.count);
+    };
     // An aimed spell lands a moment later, so its runes go now and cannot be put away mid-flight.
     const runesUpFront = kind === "book" && !cast.creative && !!cast.travel;
     if (runesUpFront) takeRunes();
@@ -288,7 +291,9 @@ function finish(player, cast) {
         const refund = result === false ? mana / 2 : 0;
         if (refund) spendBrMana(player, -refund);
         if (kind === "book" && !cast.creative && !runesUpFront && result !== false) takeRunes();
-        settle?.(result !== false && result !== null);
+        const worked = result !== false && result !== null;
+        if (worked && !cast.creative) reportCast(player, spell, mana);
+        settle?.(worked);
     };
     if (cast.travel) cast.travel(player, spell, resolve);
     else resolve();

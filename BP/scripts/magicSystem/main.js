@@ -1,5 +1,6 @@
 import { spellDamage } from "./potency.js";
 import { blastDamage } from "../itemBehaviour/requiemRules.js";
+import { spellStrike } from "../skillReport.js";
 import {
     world,
     system
@@ -455,7 +456,8 @@ export function applyElementDamage(damage, target, attacker, cause, element, ret
     }
     if (returnNumber !== true) {
         const dealt = blastDamage(attacker, target, cause, finalDamage)
-        const damageDealt = target.applyDamage(dealt, { cause: cause, damagingEntity: attacker })
+        const strike = () => target.applyDamage(dealt, { cause: cause, damagingEntity: attacker })
+        const damageDealt = isSpell && target !== attacker ? spellStrike(attacker, strike) : strike()
         if (damageDealt) {
             if (attacker !== target && target.typeId == "minecraft:player") attacker.playSound("item.spellbook.hit", { volume: 0.15, pitch: 0.9 })
             debugMessage(`§7${attacker.nameTag} dealt ${getElementColour(element)}${finalDamage} ${element} §7damage.`)

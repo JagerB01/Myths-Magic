@@ -18,7 +18,7 @@ export const world = { beforeEvents: events(), afterEvents: events(), players: [
   getPlayers: () => world.players, getAllPlayers: () => world.players, gameRules: {},
   scoreboard: { getObjective: id => boards.get(id), addObjective: id => (boards.set(id, new Board()), boards.get(id)), clear: () => boards.clear() } };
 let next = 1; const jobs = new Map();
-export const system = { currentTick: 0, beforeEvents: events(), afterEvents: events(), sent: [], sendScriptEvent(id, m) { if (id === "mm:skill_action") this.sent.push(JSON.parse(m)); },
+export const system = { currentTick: 0, beforeEvents: events(), afterEvents: events(), sent: [], casts: [], sendScriptEvent(id, m) { if (id === "mm:skill_action") this.sent.push(JSON.parse(m)); if (id === "msfm:magic_cast") this.casts.push(JSON.parse(m)); },
   run: f => system.runTimeout(f, 1),
   runTimeout(f, d = 1) { jobs.set(next, { f, at: system.currentTick + Math.max(1, d) }); return next++; },
   runInterval(f, d = 1) { jobs.set(next, { f, at: system.currentTick + d, every: d }); return next++; },
@@ -536,4 +536,49 @@ test("creative menu books show the same name and lore as a held level I book", (
         }
         if (process.env.WRITE_BOOK_NAMES) writeFileSync(new URL(file, dir), text);
     }
+});
+
+test("Magic skill: casts report the mana they cost, failed and creative casts do not", () => {
+    const casts = () => system.casts.splice(0).map(({ playerId, ...rest }) => { assert.equal(playerId, p.id); return rest; });
+    system.casts.length = 0;
+    give(0, "mm:dash_scroll"); use();
+    assert.deepEqual(casts(), [{ id: "mm:dash", mana: 0 }], "scrolls spend no mana");
+    give(0, "mm:staff_air"); p.slots[0].props = { "mm:spell": "mm:dash", "mm:level": 2 };
+    use();
+    assert.deepEqual(casts(), [{ id: "mm:dash", mana: 4 }]);
+    p.mode = "Creative"; use(); p.mode = "Survival";
+    assert.deepEqual(casts(), []);
+    p.props["5fs:mana"] = 0; system.advance(2); use();
+    assert.deepEqual(casts(), [], "no mana, no cast");
+    p.props["5fs:mana"] = 50; system.advance(2);
+    p.slots[0].props = { "mm:spell": "mm:roots", "mm:level": 1 };
+    use(); system.advance(20);
+    assert.deepEqual(casts(), [], "roots at full health does nothing");
+});
+
+test("Runic Thrift: only tagged players, only books, one roll per cast", () => {
+    const random = Math.random, thrift = () => system.casts.splice(0).filter(c => c.thrift).length;
+    system.casts.length = 0;
+    give(0, "mm:dash_spell_book"); give(1, "5fs_br:rune_of_tides", 5);
+    p.props["5fs:mana"] = 100; system.advance(2);
+    try {
+        Math.random = () => 0;
+        use(); assert.equal(has("5fs_br:rune_of_tides"), 4); assert.equal(thrift(), 0);
+        p.tags.add("minescape:runic_thrift");
+        use(); assert.equal(has("5fs_br:rune_of_tides"), 4); assert.equal(thrift(), 1);
+        Math.random = () => 0.25;
+        use(); assert.equal(has("5fs_br:rune_of_tides"), 3); assert.equal(thrift(), 0);
+    } finally { Math.random = random; }
+});
+
+test("spell damage is marked while it lands, and the mark never stays", async () => {
+    const { applyElementDamage } = await import(root + "magicSystem/main.js");
+    const seen = [], target = { typeId: "minecraft:zombie", hasTag: () => false, matches: () => false, getProperty() { },
+        applyDamage: () => { seen.push(p.tags.has("minescape:spell")); return true; } };
+    applyElementDamage(5, target, p, "fire", "fire");
+    applyElementDamage(5, target, p, "fire", "ice", undefined, false);
+    assert.deepEqual(seen, [true, false]);
+    target.applyDamage = () => { throw Error("target left"); };
+    assert.throws(() => applyElementDamage(5, target, p, "fire", "fire"), /target left/);
+    assert.equal(p.tags.has("minescape:spell"), false);
 });
