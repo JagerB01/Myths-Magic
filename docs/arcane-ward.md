@@ -14,7 +14,7 @@ Requiem's items only give 3/8/6/3. BR counts them as 5/15/11/5, so change both t
 
 **Dominion.** +15% melee, ranged and magic damage and 10% damage reduction per piece, in BR (`intrinsicHurt`, `intrinsicDefense`). BR leaves out explosions, because TNT reports the same way as a spell, so this pack raises its own spell blasts (`blastDamage`).
 
-**Degrading.** Requiem has 666 uses and no Unbreaking or Mending. A worn-out piece becomes `mm:degraded_requiem_*` in the inventory. It holds the enchantments as JSON in the dynamic property `mm:enchantments`, and MineScape's gold lines in `mm:special_lore`. Armour trims are not kept, because the Script API cannot read them. The Hymn of Renewal (`mm:hymn_of_renewal`, `requiemRestore.js`) fully repairs a worn piece or restores a degraded one with those enchantments and lines. BR 1.1.42 and later refuse Ancient Bark on Requiem. Bound pieces from older versions turn into normal ones when their owner joins.
+**Degrading.** Requiem has 666 uses and no Unbreaking or Mending. A worn-out piece becomes `mm:degraded_requiem_*` in the inventory. It holds the enchantments as JSON in the dynamic property `mm:enchantments`, and MineScape's gold lines in `mm:special_lore`. Armour trims are not kept, because the Script API cannot read them. The Hymn of Renewal (`mm:hymn_of_renewal`, `requiemRestore.js`) goes in BR's Magical Anvil with a worn piece to fully repair it, or with a degraded one to restore it with those enchantments and lines. BR 1.1.42 and later refuse Ancient Bark on Requiem. Bound pieces from older versions turn into normal ones when their owner joins.
 
 ## MineScape integration
 

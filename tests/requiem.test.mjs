@@ -10,9 +10,9 @@ const pieces = ["helmet", "chestplate", "leggings", "boots"], slots = ["Head", "
 
 const server = `
 const signal = () => { const list = []; return { subscribe: f => list.push(f), emit: e => list.forEach(f => f(e)) }; };
-export const world = { beforeEvents: { entityHurt: signal() }, afterEvents: { playerInventoryItemChange: signal(), playerSpawn: signal(), playerLeave: signal() } };
+export const world = { getAllPlayers: () => world.players ?? [], beforeEvents: { entityHurt: signal() }, afterEvents: { playerInventoryItemChange: signal(), playerSpawn: signal(), playerLeave: signal() } };
 const tasks = [];
-export const system = { beforeEvents: { startup: signal() }, run: f => tasks.push(f), tick() { for (const f of tasks.splice(0)) f(); } };
+export const system = { runInterval: f => system.poll = f, run: f => tasks.push(f), tick() { for (const f of tasks.splice(0)) f(); } };
 export class EnchantmentType { constructor(id) { if (id === "gone") throw new Error("no such enchantment"); this.id = id; } }
 export class ItemStack {
     constructor(typeId) { this.typeId = typeId; this.lore = []; this.props = {}; this.damage = 0; this.book = []; }
@@ -34,24 +34,13 @@ export class ItemStack {
         };
     }
 }`;
-const ui = `
-export const shown = { buttons: [], pick: 0, before() {} };
-export class ActionFormData {
-    constructor() { shown.buttons = []; }
-    title() { return this; }
-    body() { return this; }
-    button(b) { shown.buttons.push(b.rawtext.map(r => r.translate ?? r.text).join("")); return this; }
-    async show() { shown.before(); return shown.pick === undefined ? { canceled: true } : { canceled: false, selection: shown.pick }; }
-}`;
 registerHooks({ resolve(name, context, next) {
-    const mock = { "@minecraft/server": server, "@minecraft/server-ui": ui }[name];
-    if (!mock) return next(name, context);
-    return { shortCircuit: true, url: "data:text/javascript," + encodeURIComponent(mock) };
+    if (name !== "@minecraft/server") return next(name, context);
+    return { shortCircuit: true, url: "data:text/javascript," + encodeURIComponent(server) };
 } });
 const { world, system, ItemStack } = await import("@minecraft/server");
 await import("../BP/scripts/itemBehaviour/requiemArmour.js");
-const { openHymn } = await import("../BP/scripts/itemBehaviour/requiemRestore.js");
-const { shown } = await import("@minecraft/server-ui");
+const { mend } = await import("../BP/scripts/itemBehaviour/requiemRestore.js");
 const { dominionBonus, blastDamage } = await import("../BP/scripts/itemBehaviour/requiemRules.js");
 
 let next = 0;
@@ -177,76 +166,66 @@ test("Dominion counts worn pieces in their own slots", () => {
     assert.equal(blastDamage(full, full, "entityExplosion", 10), 10);
 });
 
-// Hymn of Renewal
-function singer(worn, amount = 1) {
-    const p = player(worn);
-    p.selectedSlotIndex = 0;
-    p.getGameMode = () => "Survival";
-    p.bag[0] = Object.assign(new ItemStack("mm:hymn_of_renewal"), { amount });
-    shown.pick = 0;
-    shown.before = () => {};
-    return p;
-}
+// Hymn of Renewal, in the Magical Anvil: slots 0 and 1 in, 2 out
+const hymns = amount => Object.assign(new ItemStack("mm:hymn_of_renewal"), { amount });
+const anvil = (...slots) => ({ slots, getItem: i => slots[i]?.clone(), setItem: (i, v) => { slots[i] = v; } });
 
-test("a Hymn fully repairs the chosen piece and keeps everything else", async () => {
-    const p = singer({ Head: piece("helmet", 600, [["protection", 4]], ["§6Protection V§r"]), Chest: piece("chestplate") }, 3);
-    p.bag[4] = piece("boots", 12);
-    shown.pick = 1;
-    await openHymn(p);
-    assert.deepEqual(shown.buttons, ["item.mm:demon_helmet\n66 / 666", "item.mm:demon_boots\n654 / 666"], "whole pieces are not offered");
-    assert.equal(p.bag[4].damage, 0);
-    assert.equal(p.gear.Head.damage, 600);
-    assert.equal(p.bag[0].amount, 2);
-    shown.pick = 0;
-    await openHymn(p);
-    assert.equal(p.gear.Head.damage, 0);
-    assert.deepEqual(p.gear.Head.book.map(e => e.type.id), ["protection"]);
-    assert.deepEqual(p.gear.Head.lore, ["§6Protection V§r"]);
+test("the anvil fully repairs a damaged piece, either way round, and uses one Hymn", () => {
+    const a = anvil(hymns(3), piece("helmet", 600, [["protection", 4]], ["§6Protection V§r"]));
+    assert.ok(mend(a));
+    assert.equal(a.slots[0].amount, 2);
+    assert.equal(a.slots[1], undefined);
+    assert.equal(a.slots[2].damage, 0);
+    assert.deepEqual(a.slots[2].book.map(e => e.type.id), ["protection"]);
+    assert.deepEqual(a.slots[2].lore, ["§6Protection V§r"]);
+    const b = anvil(piece("boots", 12), hymns(1));
+    assert.ok(mend(b));
+    assert.deepEqual([b.slots[0], b.slots[1], b.slots[2].typeId], [undefined, undefined, "mm:demon_boots"]);
 });
 
-test("a Hymn restores a degraded piece with its name, enchantments and gold line", async () => {
-    const p = singer({ Head: piece("helmet", 665, [["protection", 4], ["respiration", 3]], ["§6Protection V§r"]) });
+test("the anvil restores a degraded piece with its name, enchantments and gold line", () => {
+    const p = player({ Head: piece("helmet", 665, [["protection", 4], ["respiration", 3]], ["§6Protection V§r"]) });
     p.gear.Head.nameTag = "Crown";
     hurt(p, () => { p.gear.Head = undefined; });
-    assert.equal(p.bag[1].typeId, "mm:degraded_requiem_helmet");
-    await openHymn(p);
-    assert.deepEqual(shown.buttons, ["item.mm:demon_helmet\nDegraded"]);
-    const got = p.bag[1];
+    assert.equal(p.bag[0].typeId, "mm:degraded_requiem_helmet");
+    const a = anvil(p.bag[0], hymns(1));
+    assert.ok(mend(a));
+    const got = a.slots[2];
     assert.equal(got.typeId, "mm:demon_helmet");
     assert.equal(got.damage, 0);
     assert.equal(got.nameTag, "Crown");
     assert.deepEqual(got.book.map(e => [e.type.id, e.level]), [["protection", 4], ["respiration", 3]]);
     assert.deepEqual(got.lore, ["§6Protection V§r"]);
-    assert.equal(p.bag[0], undefined, "the last Hymn is used up");
 });
 
-test("nothing is used up when there is nothing to repair, the menu closes or the inventory changes", async () => {
-    const kept = p => assert.equal(p.bag[0]?.amount, 1);
-    let p = singer({ Head: piece("helmet") });
-    await openHymn(p);
-    kept(p);
-    p = singer({ Head: piece("helmet", 5) });
-    shown.pick = undefined;
-    await openHymn(p);
-    kept(p);
-    assert.equal(p.gear.Head.damage, 5);
-    p = singer({ Head: piece("helmet", 5) });
-    shown.before = () => { p.gear.Head = undefined; };
-    await openHymn(p);
-    kept(p);
-    p = singer({ Head: piece("helmet", 5) });
-    shown.before = () => { p.bag[0] = undefined; };
-    await openHymn(p);
-    assert.equal(p.gear.Head.damage, 5, "no Hymn, no repair");
+test("nothing is used up without both items, on a whole piece, or while the output is full", () => {
+    for (const slots of [[hymns(1)], [piece("helmet", 5)], [hymns(1), hymns(1)], [hymns(1), piece("helmet")],
+        [hymns(1), new ItemStack("minecraft:dirt")], [new ItemStack("5fs_br:ancient_bark"), piece("helmet", 5)],
+        [hymns(1), piece("helmet", 5), piece("boots")]]) {
+        const a = anvil(...slots), before = JSON.stringify(a.slots);
+        assert.equal(mend(a), false);
+        assert.equal(JSON.stringify(a.slots), before);
+    }
 });
 
-test("a damaged record still gives the armour back", async () => {
-    const p = singer({});
-    p.bag[2] = new ItemStack("mm:degraded_requiem_boots");
-    p.bag[2].props = { "mm:enchantments": '[{"id":"gone","level":1},{"id":"feather_falling","level":4}]', "mm:special_lore": "{" };
-    await openHymn(p);
-    assert.equal(p.bag[2].typeId, "mm:demon_boots");
-    assert.deepEqual(p.bag[2].book.map(e => e.type.id), ["feather_falling"]);
+test("a damaged record still gives the armour back", () => {
+    const boots = new ItemStack("mm:degraded_requiem_boots");
+    boots.props = { "mm:enchantments": '[{"id":"gone","level":1},{"id":"feather_falling","level":4}]', "mm:special_lore": "{" };
+    const a = anvil(boots, hymns(1));
+    assert.ok(mend(a));
+    assert.deepEqual(a.slots[2].book.map(e => e.type.id), ["feather_falling"]);
+});
+
+test("anvils near a player are worked once, even with two players there", () => {
+    const container = anvil(hymns(2), piece("helmet", 5)), sounds = [];
+    const dimension = { getEntities: q => { assert.equal(q.type, "5fs_br:magical_anvil_entity"); return [entity]; }, playSound: s => sounds.push(s) };
+    const entity = { dimension, location: {}, getComponent: () => ({ container }) };
+    world.players = [{ isValid: true, dimension, location: {} }, { isValid: true, dimension, location: {} }];
+    system.poll();
+    system.poll();
+    world.players = [];
+    assert.equal(container.slots[0].amount, 1);
+    assert.deepEqual(sounds, ["random.anvil_use"]);
 });
 
 test("Hymn recipe", () => {
