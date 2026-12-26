@@ -215,6 +215,9 @@
     "awakened_azsilva_boots": {
       "textures": "textures/items/armour/awakened_azsilva_boots"
     },
+    "abyssal_crest": {
+      "textures": "textures/items/abyssal_crest"
+    },
     "arcane_heart": {
       "textures": "textures/items/arcane_heart"
     },

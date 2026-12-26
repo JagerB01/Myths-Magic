@@ -1,0 +1,37 @@
+{
+  "format_version": "1.21.110",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "mm:abyssal_crest"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "jagsby_nether:ruinous_ember"
+      },
+      {
+        "item": "jagsby_nether:weeping_soul"
+      },
+      {
+        "item": "jagsby_nether:withered_heart"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "jagsby_nether:ruinous_ember"
+      },
+      {
+        "item": "jagsby_nether:weeping_soul"
+      },
+      {
+        "item": "jagsby_nether:withered_heart"
+      }
+    ],
+    "result": {
+      "item": "mm:abyssal_crest",
+      "count": 1
+    }
+  }
+}

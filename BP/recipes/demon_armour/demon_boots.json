@@ -1,0 +1,47 @@
+{
+  "format_version": "1.21.110",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "mm:demon_boots"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "TNC",
+      "D D"
+    ],
+    "key": {
+      "T": {
+        "item": "5fs_br:triarch_sigil"
+      },
+      "C": {
+        "item": "mm:abyssal_crest"
+      },
+      "D": {
+        "item": "5fs_br:compact_dragonite_ingot"
+      },
+      "N": {
+        "item": "minecraft:nether_star"
+      }
+    },
+    "unlock": [
+      {
+        "item": "5fs_br:triarch_sigil"
+      },
+      {
+        "item": "mm:abyssal_crest"
+      },
+      {
+        "item": "5fs_br:compact_dragonite_ingot"
+      },
+      {
+        "item": "minecraft:nether_star"
+      }
+    ],
+    "result": {
+      "item": "mm:demon_boots",
+      "count": 1
+    }
+  }
+}

@@ -9,6 +9,6 @@
             "blast_furnace"
         ],
         "input": "mm:raw_meteor_fragment",
-        "output": "mm:meteor_ingot"
+        "output": "mm:meteor_nugget"
     }
 }

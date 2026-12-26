@@ -1,0 +1,15 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:item": {
+    "description": {
+      "identifier": "mm:abyssal_crest",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "abyssal_crest",
+      "minecraft:fire_resistant": {}
+    }
+  }
+}

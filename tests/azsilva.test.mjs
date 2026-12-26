@@ -28,7 +28,7 @@ for (const [i, piece] of pieces.entries()) {
     const base = "azsilva_" + piece;
     const name = "awakened_" + base;
     names.push(name);
-    test(piece + " stats, tags, native transform and textures", () => {
+    test(piece + " stats, tags, recipe and textures", () => {
         const ordinary = item("azsilva/" + base).components;
         const upgraded = item("azsilva/" + name);
         const c = upgraded.components;
@@ -47,12 +47,14 @@ for (const [i, piece] of pieces.entries()) {
             assert.equal(tags.includes("mm:arcane_ward"), part === c);
             assert.equal(tags.includes("minecraft:transformable_items"), part === ordinary);
         }
-        const transform = json("BP/recipes/azsilva/gear/" + name + ".json")["minecraft:recipe_smithing_transform"];
-        assert.deepEqual(transform.tags, ["smithing_table"]);
-        assert.equal(transform.template, "mm:awakening_template");
-        assert.equal(transform.base, "mm:" + base);
-        assert.equal(transform.addition, "mm:arcane_heart");
-        assert.equal(transform.result, "mm:" + name);
+        // Aetherium is crafted outright: the Arcane Heart sits in the empty slot of the armour shape.
+        const recipe = json("BP/recipes/azsilva/gear/" + name + ".json")["minecraft:recipe_shaped"];
+        const cells = recipe.pattern.join("");
+        const count = c => cells.split(c).length - 1;
+        assert.deepEqual(recipe.tags, ["crafting_table"]);
+        assert.deepEqual(recipe.key, {S:{item:"mm:meteor_ingot"},C:{item:"5fs_br:compact_cobalt_ingot"},A:{item:"mm:arcane_heart"}});
+        assert.deepEqual([count("S"),count("C"),count("A")], [[4,1,1],[6,2,1],[5,2,1],[3,1,1]][i]);
+        assert.deepEqual(recipe.result, {item:"mm:" + name,count:1});
         assert.equal(c["minecraft:icon"],name);
         textureSet(icons[name].textures,16,16);
         const attach = json("RP/attachables/azsilva/" + name + ".json")["minecraft:attachable"].description;
@@ -70,16 +72,11 @@ test("material recipe, template restrictions and localization", () => {
     for (const material of [heart,template]) texture(icons[material.components["minecraft:icon"]].textures,64,64);
     const recipe = json("BP/recipes/arcane_heart.json")["minecraft:recipe_shaped"];
     assert.deepEqual(recipe.pattern,["TAT","ASA","TAT"]);
-    assert.deepEqual(recipe.key,{T:{item:"mm:terragna_residue"},A:{item:"mm:alchatite_ingot"},S:{item:"mm:sparkling_crystal"}});
+    assert.deepEqual(recipe.key,{T:{item:"mm:terragna_residue"},A:{item:"mm:alchatite_ingot"},S:{item:"jagsby_nether:withered_heart"}});
     assert.deepEqual(recipe.result,{item:"mm:arcane_heart",count:1});
     for (const folder of ["BP/recipes/","BP/loot_tables/"]) {
         for (const file of readdirSync(new URL("../" + folder,import.meta.url),{recursive:true})) {
-            if (!file.endsWith(".json")) continue;
-            const data = read(folder + file).toString();
-            if (data.includes("mm:awakening_template")) {
-                assert.equal(folder,"BP/recipes/");
-                assert.equal(JSON.parse(data)["minecraft:recipe_smithing_transform"].template,"mm:awakening_template");
-            }
+            if (file.endsWith(".json")) assert.ok(!read(folder + file).toString().includes("mm:awakening_template"));
         }
     }
     for (const lang of readdirSync(new URL("../RP/texts/",import.meta.url)).filter(l => l.endsWith(".lang"))) {

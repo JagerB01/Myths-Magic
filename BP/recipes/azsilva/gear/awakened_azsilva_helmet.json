@@ -1,15 +1,41 @@
 {
   "format_version": "1.21.110",
-  "minecraft:recipe_smithing_transform": {
+  "minecraft:recipe_shaped": {
     "description": {
       "identifier": "mm:awakened_azsilva_helmet"
     },
     "tags": [
-      "smithing_table"
+      "crafting_table"
     ],
-    "template": "mm:awakening_template",
-    "base": "mm:azsilva_helmet",
-    "addition": "mm:arcane_heart",
-    "result": "mm:awakened_azsilva_helmet"
+    "pattern": [
+      "SCS",
+      "SAS"
+    ],
+    "key": {
+      "S": {
+        "item": "mm:meteor_ingot"
+      },
+      "C": {
+        "item": "5fs_br:compact_cobalt_ingot"
+      },
+      "A": {
+        "item": "mm:arcane_heart"
+      }
+    },
+    "unlock": [
+      {
+        "item": "mm:meteor_ingot"
+      },
+      {
+        "item": "5fs_br:compact_cobalt_ingot"
+      },
+      {
+        "item": "mm:arcane_heart"
+      }
+    ],
+    "result": {
+      "item": "mm:awakened_azsilva_helmet",
+      "count": 1
+    }
   }
 }
