@@ -39,7 +39,7 @@ registerHooks({ resolve(name, context, next) {
 } });
 const { world, system, ItemStack } = await import("@minecraft/server");
 await import("../BP/scripts/itemBehaviour/requiemArmour.js");
-const { dominionBonus } = await import("../BP/scripts/itemBehaviour/requiemRules.js");
+const { dominionBonus, blastDamage } = await import("../BP/scripts/itemBehaviour/requiemRules.js");
 
 let next = 0;
 function player(worn = {}) {
@@ -158,4 +158,8 @@ test("Dominion counts worn pieces in their own slots", () => {
         assert.ok(Math.abs(dominionBonus(p) - (1 + 0.15 * n)) < 1e-9);
     }
     assert.equal(dominionBonus({ typeId: "mm:guardian_myth" }), 1);
+    const full = player(Object.fromEntries(slots.map((s, i) => [s, piece(pieces[i])]))), mob = {};
+    assert.equal(blastDamage(full, mob, "entityExplosion", 10), 16);
+    for (const cause of ["entityAttack", "lightning", "fire", "freezing", "wither", "fall"]) assert.equal(blastDamage(full, mob, cause, 10), 10);
+    assert.equal(blastDamage(full, full, "entityExplosion", 10), 10);
 });

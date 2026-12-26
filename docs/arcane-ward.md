@@ -1,6 +1,6 @@
-# Armour: Azsilva, Aetherium and Requiem · Myths & Magic 1.0.34
+# Armour: Azsilva, Aetherium and Requiem · Myths & Magic 1.0.37
 
-Use with Bedrock Reimagined 1.1.29 or later. BR applies toughness, Requiem's extra armour, Dominion, the ward's damage reduction and the tooltips.
+Use with Bedrock Reimagined 1.1.33 or later. BR applies toughness, Requiem's extra armour, Dominion, the ward's damage reduction and the tooltips.
 
 | Set (item IDs) | Armour | Toughness | Per piece |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Requiem's items only give 3/8/6/3. BR counts them as 5/15/11/5, so change both t
 
 **Attunement.** Every successful spell adds 5 points of ward, from this pack or from BR's books (`mm:spell_cast`), up to 5 per worn piece. Each cast restarts the ten seconds. The next attack spends all of it. Only hits with an attacker count, never fall, burning, wither or thorns. This pack tracks the charge and BR takes it off after the armour maths (`wardFactor`), so 20 points are worth exactly 20%.
 
-**Dominion.** +15% melee damage and 10% damage reduction per piece, in BR (`intrinsicHurt`, `intrinsicDefense`).
+**Dominion.** +15% melee, ranged and magic damage and 10% damage reduction per piece, in BR (`intrinsicHurt`, `intrinsicDefense`). BR leaves out explosions, because TNT reports the same way as a spell, so this pack raises its own spell blasts (`blastDamage`).
 
 **Degrading.** Requiem has 666 uses and no Unbreaking or Mending. A worn-out piece becomes `mm:degraded_requiem_*` in the inventory. It holds the enchantments as JSON in the dynamic property `mm:enchantments`, and MineScape's gold lines in `mm:special_lore`. Armour trims are not kept, because the Script API cannot read them. There is no restoration yet. Bound pieces from older versions turn into normal ones when their owner joins.
 

@@ -7,8 +7,8 @@ const NUMERALS = ["", "I", "II", "III", "IV", "V"];
 export const isRequiem = item => /^mm:demon_(?:helmet|chestplate|leggings|boots)$/.test(item?.typeId ?? "");
 export const degradedId = id => id.replace("mm:demon_", "mm:degraded_requiem_");
 
-// Dominion adds 15% melee damage per worn piece. Bedrock Reimagined applies it, so keep the
-// number in step with it.
+// Dominion adds 15% melee, ranged and magic damage per worn piece. Bedrock Reimagined applies it,
+// so keep the number in step with it.
 export function dominionBonus(player) {
     try {
         if (player?.typeId !== "minecraft:player") return 1;
@@ -18,6 +18,11 @@ export function dominionBonus(player) {
         return 1; // the caster left before a delayed spell landed
     }
 }
+
+// BR raises every hit credited to the wearer except explosions, which it cannot tell apart from TNT.
+// Spell blasts are raised here instead.
+export const blastDamage = (attacker, target, cause, damage) =>
+    cause === "entityExplosion" && target !== attacker ? damage * dominionBonus(attacker) : damage;
 
 export function usesLeft(item) {
     const wear = item.getComponent("minecraft:durability");
