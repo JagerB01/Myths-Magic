@@ -1,7 +1,7 @@
 // Every spell runs on Bedrock Reimagined (BR) mana.
 // BR publishes its mana to two scoreboards and collects what is spent from a third.
 // Values are stored x100 because scoreboards only hold whole numbers.
-import { world, system, ItemStack } from "@minecraft/server";
+import { MolangVariableMap, world, system, ItemStack } from "@minecraft/server";
 import { getLore, getElement, getElementColour, getElementIcon, levelText, debugMessage, getDurability } from "./main.js";
 import { beginWardCast } from "./arcaneWard.js";
 import { runSpell } from "./magicTriggered.js";
@@ -344,7 +344,10 @@ export function castBrSpell(player, kind, spell, level, travel) {
         }
         if (system.currentTick < end) {
             const head = player.getHeadLocation();
-            player.dimension.spawnParticle("minecraft:enchanting_table_particle", head);
+            // The vanilla particle errors unless it is told which way to drift.
+            const drift = new MolangVariableMap();
+            drift.setVector3("variable.direction", { x: Math.random() - 0.5, y: 0.5, z: Math.random() - 0.5 });
+            player.dimension.spawnParticle("minecraft:enchanting_table_particle", head, drift);
             return;
         }
         stopCharging(player, cast);

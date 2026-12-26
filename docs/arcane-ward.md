@@ -1,4 +1,4 @@
-# Armour: Azsilva, Aetherium and Requiem · Myths & Magic 1.0.37
+# Armour: Azsilva, Aetherium and Requiem · Myths & Magic 1.0.38
 
 Use with Bedrock Reimagined 1.1.33 or later. BR applies toughness, Requiem's extra armour, Dominion, the ward's damage reduction and the tooltips.
 
