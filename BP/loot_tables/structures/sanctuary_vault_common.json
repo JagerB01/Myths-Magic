@@ -26,26 +26,6 @@
         },
         {
           "type": "item",
-          "name": "mm:demon_boots",
-          "weight": 1
-        },
-        {
-          "type": "item",
-          "name": "mm:demon_leggings",
-          "weight": 1
-        },
-        {
-          "type": "item",
-          "name": "mm:demon_chestplate",
-          "weight": 1
-        },
-        {
-          "type": "item",
-          "name": "mm:demon_helmet",
-          "weight": 1
-        },
-        {
-          "type": "item",
           "name": "minecraft:gold_ingot",
           "weight": 4,
           "functions": [

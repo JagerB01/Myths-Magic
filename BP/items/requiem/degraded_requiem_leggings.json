@@ -12,6 +12,7 @@
       "minecraft:icon": "degraded_requiem_leggings",
       "minecraft:max_stack_size": 1,
       "minecraft:stacked_by_data": true,
+      "minecraft:fire_resistant": {},
       "minecraft:rarity": "uncommon",
       "minecraft:tags": {
         "tags": [

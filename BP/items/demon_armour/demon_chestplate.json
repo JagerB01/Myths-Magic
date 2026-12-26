@@ -9,6 +9,7 @@
       }
     },
     "components": {
+      "minecraft:fire_resistant": {},
       "minecraft:rarity": "uncommon",
       "minecraft:durability": {
         "max_durability": 666,
