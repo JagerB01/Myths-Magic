@@ -6,6 +6,8 @@ const NUMERALS = ["", "I", "II", "III", "IV", "V"];
 
 export const isRequiem = item => /^mm:demon_(?:helmet|chestplate|leggings|boots)$/.test(item?.typeId ?? "");
 export const degradedId = id => id.replace("mm:demon_", "mm:degraded_requiem_");
+export const isDegraded = item => /^mm:degraded_requiem_(?:helmet|chestplate|leggings|boots)$/.test(item?.typeId ?? "");
+export const restoredId = id => id.replace("mm:degraded_requiem_", "mm:demon_");
 
 // Dominion adds 15% melee, ranged and magic damage per worn piece. Bedrock Reimagined applies it,
 // so keep the number in step with it.

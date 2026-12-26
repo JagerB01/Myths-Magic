@@ -33,7 +33,7 @@ world.afterEvents.playerInventoryItemChange.subscribe(({ player }) => {
 function degrade(item) {
     const result = new ItemStack(degradedId(item.typeId), 1);
     const { kept, special, lore } = degradedRecord(item);
-    // Read back when a way to restore the armour is added.
+    // Read back by the Hymn of Renewal (requiemRestore.js).
     result.setDynamicProperty("mm:enchantments", JSON.stringify(kept));
     if (special.length) result.setDynamicProperty("mm:special_lore", JSON.stringify(special));
     if (item.nameTag) result.nameTag = item.nameTag;

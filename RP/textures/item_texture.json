@@ -215,6 +215,9 @@
     "awakened_azsilva_boots": {
       "textures": "textures/items/armour/awakened_azsilva_boots"
     },
+    "hymn_of_renewal": {
+      "textures": "textures/items/hymn_of_renewal"
+    },
     "abyssal_crest": {
       "textures": "textures/items/abyssal_crest"
     },

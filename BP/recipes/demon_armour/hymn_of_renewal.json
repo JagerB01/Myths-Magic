@@ -1,0 +1,48 @@
+{
+  "format_version": "1.21.110",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "mm:hymn_of_renewal"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " H ",
+      "EBC",
+      " H "
+    ],
+    "key": {
+      "H": {
+        "item": "5fs_br:ironclad_hide"
+      },
+      "E": {
+        "item": "panascais_end:enderite_ingot"
+      },
+      "B": {
+        "item": "5fs_br:malgoreth_core"
+      },
+      "C": {
+        "item": "5fs_br:compact_cobalt_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "5fs_br:ironclad_hide"
+      },
+      {
+        "item": "panascais_end:enderite_ingot"
+      },
+      {
+        "item": "5fs_br:malgoreth_core"
+      },
+      {
+        "item": "5fs_br:compact_cobalt_ingot"
+      }
+    ],
+    "result": {
+      "item": "mm:hymn_of_renewal",
+      "count": 1
+    }
+  }
+}

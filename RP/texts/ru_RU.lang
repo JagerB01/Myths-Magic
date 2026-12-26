@@ -985,3 +985,5 @@ adv.mm:pressure_watcher.desc=Craft an Unobtanium Clock to track the Alterrealm's
 adv.mm:magnetic_rail.title=Magnetic Rail
 adv.mm:magnetic_rail.desc=Travel over 50 blocks on a Magnetised Block
 item.mm:abyssal_crest=Abyssal Crest
+item.mm:hymn_of_renewal=Hymn of Renewal
+tile.mm:hymn_of_renewal.tooltip=§7Use to fully repair one~LINEBREAK~§7piece of Requiem armor.
