@@ -1,0 +1,23 @@
+{
+	"format_version": "1.10.0",
+	"render_controllers": {
+		"controller.render.mm.health_bar": {
+			"arrays": {
+				"textures": {
+					"array.hb_skins": [
+						"Texture.hb_0",
+						"Texture.hb_1",
+						"Texture.hb_2",
+						"Texture.hb_3",
+						"Texture.hb_4",
+						"Texture.hb_5"
+					]
+				}
+			},
+			"geometry": "Geometry.health_bar",
+			"materials": [{ "*": "Material.health_bar" }],
+			"textures": ["array.hb_skins[variable.hb_tier]"],
+			"ignore_lighting": true
+		}
+	}
+}

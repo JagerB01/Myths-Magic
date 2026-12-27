@@ -5,18 +5,36 @@
             "identifier": "mm:spell_book",
             "min_engine_version": "1.10.0",
             "materials": {
-                "default": "entity_emissive_alpha"
+                "default": "entity_emissive_alpha",
+                "health_bar": "entity_alphatest"
             },
             "textures": {
-                "default": "textures/entity/mage/spell_book"
+                "default": "textures/entity/mage/spell_book",
+                "hb_0": "textures/entity/health_bar/health_bar_0",
+                "hb_1": "textures/entity/health_bar/health_bar_1",
+                "hb_2": "textures/entity/health_bar/health_bar_2",
+                "hb_3": "textures/entity/health_bar/health_bar_3",
+                "hb_4": "textures/entity/health_bar/health_bar_4",
+                "hb_5": "textures/entity/health_bar/health_bar_5"
             },
             "geometry": {
-                "default": "geometry.spell_book"
+                "default": "geometry.spell_book",
+                "health_bar": "geometry.mm.health_bar"
             },
             "scripts": {
                 "animate": [
                     "flap",
-                    "spawn"
+                    "spawn",
+                    "hb_anim"
+                ],
+                "pre_animation": [
+                    "variable.hb_d = math.max(query.distance_from_camera, 2);",
+                    "variable.hb_looked_at = math.abs(math.abs(query.rotation_to_camera(1) - query.camera_rotation(1)) - 180) < (74.5 / variable.hb_d) && math.abs(query.rotation_to_camera(0) + query.camera_rotation(0) + (43 / variable.hb_d)) < (60.2 / variable.hb_d);",
+                    "variable.hb_part = query.health / math.max(query.max_health, 1);",
+                    "variable.hb_tier = variable.hb_part > 0.83 ? 0 : (variable.hb_part > 0.66 ? 1 : (variable.hb_part > 0.5 ? 2 : (variable.hb_part > 0.33 ? 3 : (variable.hb_part > 0.17 ? 4 : 5))));",
+                    "variable.hb_scale = 1;",
+                    "variable.hb_height = 10;",
+                    "variable.hb_z = 0;"
                 ]
             },
             "sound_effects": {
@@ -28,10 +46,14 @@
             },
             "animations": {
                 "spawn": "animation.spell_book.spawn",
-                "flap": "animation.spell_book.flap_wings"
+                "flap": "animation.spell_book.flap_wings",
+                "hb_anim": "animation.mm.health_bar"
             },
             "render_controllers": [
-                "controller.render.default"
+                "controller.render.default",
+                {
+                    "controller.render.mm.health_bar": "!query.is_invisible && (query.is_pack_setting_selected('5fs_br:health_bar', 'always') || (query.is_pack_setting_selected('5fs_br:health_bar', 'nearby') && query.distance_from_camera <= 10) || (query.is_pack_setting_selected('5fs_br:health_bar', 'looked_at') && variable.hb_looked_at) || (query.is_pack_setting_selected('5fs_br:health_bar', 'hurt') && query.health < query.max_health) || (!query.is_pack_setting_selected('5fs_br:health_bar', 'off') && !query.is_pack_setting_selected('5fs_br:health_bar', 'nearby') && !query.is_pack_setting_selected('5fs_br:health_bar', 'looked_at') && !query.is_pack_setting_selected('5fs_br:health_bar', 'hurt') && !query.is_pack_setting_selected('5fs_br:health_bar', 'always') && query.distance_from_camera <= 10))"
+                }
             ]
         }
     }

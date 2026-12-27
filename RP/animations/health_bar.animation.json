@@ -1,0 +1,26 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.mm.health_bar": {
+			"loop": true,
+			"bones": {
+				"hb_root": {
+					"position": [0, "variable.hb_height", "variable.hb_z"],
+					"scale": "variable.hb_scale",
+					"rotation": [
+						"-query.camera_rotation(0)",
+						"query.camera_rotation(1) - query.body_y_rotation + 180",
+						0
+					]
+				},
+				"hb_fill": {
+					"scale": [
+						"math.clamp(query.health / query.max_health, 0.02, 1)",
+						1,
+						1
+					]
+				}
+			}
+		}
+	}
+}

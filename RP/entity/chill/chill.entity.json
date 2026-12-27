@@ -5,15 +5,23 @@
       "identifier": "mm:chill",
       "min_engine_version": "1.8.0",
       "materials": {
-        "default": "entity_emissive_alpha"
+        "default": "entity_emissive_alpha",
+        "health_bar": "entity_alphatest"
       },
       "textures": {
         "default": "textures/entity/chill/chill",
-        "baby": "textures/entity/chill/baby_chill"
+        "baby": "textures/entity/chill/baby_chill",
+        "hb_0": "textures/entity/health_bar/health_bar_0",
+        "hb_1": "textures/entity/health_bar/health_bar_1",
+        "hb_2": "textures/entity/health_bar/health_bar_2",
+        "hb_3": "textures/entity/health_bar/health_bar_3",
+        "hb_4": "textures/entity/health_bar/health_bar_4",
+        "hb_5": "textures/entity/health_bar/health_bar_5"
       },
       "geometry": {
         "default": "geometry.zombie.v1.8",
-        "baby": "geometry.zombie.baby"
+        "baby": "geometry.zombie.baby",
+        "health_bar": "geometry.mm.health_bar"
       },
       "spawn_egg": {
         "texture": "egg_chill"
@@ -28,7 +36,14 @@
           "variable.riding_y_offset_with_respect_to_player = 1.0;",
           "variable.riding_y_offset_on_vehicle_where_other_entites_can_stand = query.is_riding_any_entity_of_type('minecraft:minecart', 'minecraft:boat', 'minecraft:chest_boat') ? -3.0 : 0.0;",
           "variable.unscaled_riding_y_offset = variable.riding_y_offset_with_respect_to_player + variable.riding_y_offset_on_vehicle_where_other_entites_can_stand;",
-          "variable.riding_y_offset = variable.riding_y_offset_baby_scaling * math.abs(variable.unscaled_riding_y_offset) + variable.unscaled_riding_y_offset + variable.riding_y_offset_baby_scaling * 0.2f;"
+          "variable.riding_y_offset = variable.riding_y_offset_baby_scaling * math.abs(variable.unscaled_riding_y_offset) + variable.unscaled_riding_y_offset + variable.riding_y_offset_baby_scaling * 0.2f;",
+          "variable.hb_d = math.max(query.distance_from_camera, 2);",
+          "variable.hb_looked_at = math.abs(math.abs(query.rotation_to_camera(1) - query.camera_rotation(1)) - 180) < (74.5 / variable.hb_d) && math.abs(query.rotation_to_camera(0) + query.camera_rotation(0) + (43 / variable.hb_d)) < (60.2 / variable.hb_d);",
+          "variable.hb_part = query.health / math.max(query.max_health, 1);",
+          "variable.hb_tier = variable.hb_part > 0.83 ? 0 : (variable.hb_part > 0.66 ? 1 : (variable.hb_part > 0.5 ? 2 : (variable.hb_part > 0.33 ? 3 : (variable.hb_part > 0.17 ? 4 : 5))));",
+          "variable.hb_scale = 1 / math.max(query.is_baby ? 2.0 : 1.0, 0.0001);",
+          "variable.hb_height = (34.4) * 1 / math.max(query.is_baby ? 2.0 : 1.0, 0.0001);",
+          "variable.hb_z = 0;"
         ],
         "variables": {
           "variable.item_use_normalized": "public",
@@ -62,7 +77,8 @@
           "swimming_controller",
           {
             "melee_spear_controller": "v.melee_spear_equipped"
-          }
+          },
+          "hb_anim"
         ],
         "should_update_effects_offscreen": "1.0",
         "scale": "query.is_baby ? 2.0 : 1.0"
@@ -105,10 +121,14 @@
         "melee_spear_use": "animation.zombie.melee_spear_use",
         "melee_spear_hold": "animation.zombie.melee_spear_hold",
         "melee_spear_controller": "controller.animation.humanoid.melee_spear",
-        "baby_zombie_attack_bare_hand": "animation.zombie.baby_attack_bare_hand"
+        "baby_zombie_attack_bare_hand": "animation.zombie.baby_attack_bare_hand",
+        "hb_anim": "animation.mm.health_bar"
       },
       "render_controllers": [
-        "controller.render.zombie.v2"
+        "controller.render.zombie.v2",
+        {
+          "controller.render.mm.health_bar": "!query.is_invisible && (query.is_pack_setting_selected('5fs_br:health_bar', 'always') || (query.is_pack_setting_selected('5fs_br:health_bar', 'nearby') && query.distance_from_camera <= 10) || (query.is_pack_setting_selected('5fs_br:health_bar', 'looked_at') && variable.hb_looked_at) || (query.is_pack_setting_selected('5fs_br:health_bar', 'hurt') && query.health < query.max_health) || (!query.is_pack_setting_selected('5fs_br:health_bar', 'off') && !query.is_pack_setting_selected('5fs_br:health_bar', 'nearby') && !query.is_pack_setting_selected('5fs_br:health_bar', 'looked_at') && !query.is_pack_setting_selected('5fs_br:health_bar', 'hurt') && !query.is_pack_setting_selected('5fs_br:health_bar', 'always') && query.distance_from_camera <= 10))"
+        }
       ],
       "enable_attachables": true
     }
