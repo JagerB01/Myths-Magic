@@ -14,6 +14,7 @@ system.beforeEvents.startup.subscribe((event) => {
             source.dimension.playSound("item.warp_key.charge", source.location)
         },
         onCompleteUse({ source }) {
+            if (source.hasTag("mm:exp_member")) return;
             var tpSpot = undefined
             if (tpSpot == undefined) {
                 tpSpot = source.getSpawnPoint()

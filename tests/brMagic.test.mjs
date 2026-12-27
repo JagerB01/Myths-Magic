@@ -42,7 +42,7 @@ export class ItemStack {
     if (n === "cooldown") return { cooldownCategory: "spell" }; } }
 const stub = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => "" : k === Symbol.iterator ? function* () {} : k === "then" ? undefined : stub, apply: () => stub, construct: () => stub });
 export const DimensionTypes = { getAll: () => [] }, TicksPerSecond = 20,
-  BlockPermutation = stub, BlockVolume = stub, ButtonState = stub, Enchantment = stub, EnchantmentType = stub, EntityDamageCause = stub, GameMode = stub, InputButton = stub, ItemLockMode = stub, ItemTypes = stub, MolangVariableMap = stub;`;
+  BlockPermutation = stub, BlockVolume = stub, ButtonState = stub, Enchantment = stub, EnchantmentType = stub, EntityDamageCause = stub, GameMode = stub, InputButton = stub, ItemLockMode = stub, ItemTypes = stub, MolangVariableMap = stub, StructureSaveMode = stub, InputPermissionCategory = stub, CommandPermissionLevel = stub, CustomCommandParamType = stub, CustomCommandStatus = stub;`;
 const ui = `export const forms = []; export const answers = [];
 class Form { labels = []; title(t) { this.t = t; return this; } body(b) { this.b = b; return this; } button(b) { this.labels.push(b); return this; }
   label() { return this; } divider() { return this; } slider() { return this; }
