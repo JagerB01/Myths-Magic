@@ -10,6 +10,7 @@ const server = `
 const deep = () => { const subs = []; return { subscribe: f => (subs.push(f), f), emit: e => subs.forEach(f => f(e)) }; };
 const events = () => new Proxy({}, { get: (t, k) => t[k] ??= deep() });
 const boards = new Map();
+export const BlockTypes = { get: () => undefined };
 class Board { scores = new Map();
   hasParticipant(p) { return this.scores.has(p?.id); } getScore(p) { return this.scores.get(p.id); }
   addScore(p, v) { this.setScore(p, (this.getScore(p) ?? 0) + v); }

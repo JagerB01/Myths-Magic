@@ -699,6 +699,9 @@
 		},
 		"sparkling_cluster_down_base": {
 			"textures": "textures/blocks/sparkling_cluster/down_base"
+		},
+		"mm:site_marker": {
+			"textures": "textures/blocks/site_marker"
 		}
 	}
 }

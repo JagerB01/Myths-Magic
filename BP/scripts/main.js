@@ -120,6 +120,7 @@ import "./customEffects/main.js"
 import "./customEnchantments/main.js"
 
 import "./misc/meteorShower.js"
+import "./misc/siteMarkers.js"
 
 
 import "./entityBehaviour/mymik.js"
